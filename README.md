@@ -10,8 +10,8 @@ XP, streak harian, antrean ulang soal yang salah, petunjuk bertahap, dan latihan
 
 ## Isi saat ini
 
-7 bahasa (JavaScript, TypeScript, Rust, C++, C#, Go, Python) · 33 pelajaran ·
-264 soal · 198 kartu. Rincian per bahasa:
+12 bahasa (JavaScript, TypeScript, Rust, C++, C#, Go, Python, Java, Kotlin, PHP,
+Swift, Dart) · 48 pelajaran · 384 soal · 288 kartu. Rincian per bahasa:
 
 | Bahasa | Pelajaran | Soal | Kartu |
 |---|---:|---:|---:|
@@ -22,6 +22,11 @@ XP, streak harian, antrean ulang soal yang salah, petunjuk bertahap, dan latihan
 | C# | 4 | 32 | 24 |
 | Go | 4 | 32 | 24 |
 | Python | 6 | 48 | 36 |
+| Java | 3 | 24 | 18 |
+| Kotlin | 3 | 24 | 18 |
+| PHP | 3 | 24 | 18 |
+| Swift | 3 | 24 | 18 |
+| Dart | 3 | 24 | 18 |
 
 Target penuh Fase 1 menurut spek adalah 24 pelajaran per bahasa (8 unit × 3);
 korpus saat ini masih sebagian — struktur datanya sudah v2 penuh sehingga
@@ -73,11 +78,13 @@ node tools/check-out.js                               # verifikasi jawaban out
 
 `--min-units`/`--min-lessons` hanya untuk korpus sebagian; rilis penuh Fase 1
 memakai nilai bawaan (8 unit, 3 pelajaran per unit). Butuh runtime asli
-(node, python, rustc, g++, dotnet) untuk `check-out.js`; soal Go belum
-terverifikasi runtime karena tidak ada Go toolchain di mesin pengembangan.
+(node, python, rustc, g++, dotnet, javac) untuk `check-out.js`; soal Go, Kotlin,
+PHP, Swift, dan Dart belum terverifikasi runtime karena toolchain-nya tidak ada
+di mesin pengembangan — snippet output bahasa-bahasa itu sengaja dibuat
+sesederhana mungkin (print aritmetika/interpolasi).
 
 ## Progres dan streak
 
 Disimpan di localStorage browser (kunci `kalcode`, format v2; progres format
-lama otomatis dimigrasi). Pindah HP ke PC: tombol "Sinkron" > salin kode >
+lama otomatis dimigrasi). Pindah HP ke PC: tombol "Teleport" > salin kode >
 tempel di perangkat lain.

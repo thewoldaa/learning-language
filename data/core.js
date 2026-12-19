@@ -23,10 +23,10 @@ forgot:P('Lupa | Forgot | 忘れた'),know:P('Ingat | Got it | 覚えた'),sess:
 revd:n=>[`${n} kartu ditinjau`,`${n} cards reviewed`,`${n}枚を復習しました`],
 note:P('Kartu yang kamu lupakan muncul lebih dulu di sesi berikutnya. | Cards you forgot come first next session. | 忘れたカードは次回先に出ます。'),
 days:n=>[`${n} hari`,`${n} days`,`${n}日`],
-sync:P('Sinkron | Sync | 同期'),syncT:P('Sinkron HP dan PC | Sync phone and PC | スマホとPCを同期'),
-syncP:P('Progres tersimpan di browser ini. Salin kode di bawah, lalu tempel di perangkat lain. | Progress is stored in this browser. Copy the code below and paste it on another device. | 進捗はこのブラウザに保存されます。下のコードをコピーして別の端末に貼り付けてください。'),
-yc:P('Kode progres kamu | Your progress code | あなたの進捗コード'),cp:P('Salin kode | Copy code | コードをコピー'),
-pc:P('Tempel kode dari perangkat lain | Paste a code from another device | 別の端末のコードを貼り付け'),ld:P('Muat progres | Load progress | 進捗を読み込む'),
+sync:P('Teleport | Teleport | テレポート'),syncT:P('Teleport progresmu | Teleport your progress | 進捗テレポート'),
+syncP:P('Progresmu nyangkut di browser ini doang. Salin kodenya, terus tempel di HP/PC lain biar bisa lanjut gas. | Your progress lives in this browser only. Copy the code and paste it on your other phone/PC to keep going. | 進捗はこのブラウザの中だけです。コードをコピーして別の端末に貼り付ければ続きができます。'),
+yc:P('Kode teleport kamu | Your teleport code | あなたのテレポートコード'),cp:P('Salin kode | Copy code | コードをコピー'),
+pc:P('Tempel kode teleport dari perangkat lain | Paste a teleport code from another device | 別の端末からのテレポートコードを貼り付け'),ld:P('Teleport sekarang | Teleport now | 今すぐテレポート'),
 cl:P('Tutup | Close | 閉じる'),copied:P('Kode tersalin. | Code copied. | コピーしました。'),bad:P('Kode tidak valid. | Invalid code. | コードが無効です。'),
 title:P('Learning Language — belajar bahasa pemrograman | Learning Language — learn programming languages | Learning Language — プログラミング言語を学ぶ')};
 

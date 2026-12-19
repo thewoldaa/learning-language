@@ -31,7 +31,9 @@ code,pre,i,.tk,.opt,.in,.fblank,b.n{font-family:"Geist Mono",ui-monospace,monosp
 .brand{font-weight:700;font-size:1.15rem;letter-spacing:-.02em}.brand b{color:var(--ac);font-weight:700}
 .tools{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;min-height:44px;border:1px solid var(--ln2);border-radius:99px;font-size:.88rem;font-weight:600;background:var(--card)}
-span.chip:before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--ac);animation:pl 2.2s ease-in-out infinite}
+.chip svg{flex:none;color:var(--ac);animation:pl 2.2s ease-in-out infinite}
+.statcard b.flame{display:inline-flex;align-items:center;gap:.35rem}
+.statcard b.flame svg{width:1.5rem;height:1.5rem}
 @keyframes pl{50%{transform:scale(1.7);opacity:.35}}
 .seg{display:flex;border:1px solid var(--ln2);border-radius:99px;padding:3px;background:var(--card)}
 .seg button{min-width:44px;min-height:38px;padding:0 .7rem;border-radius:99px;font:600 .82rem Outfit,sans-serif;color:var(--mu);transition:background .2s,color .2s}

@@ -17,15 +17,17 @@
 
 - Mesin v2 (T1–T16): selesai dan diuji manual di browser (semua 11 jenis soal
   pernah dirender & dijawab; antre ulang, XP, streak, migrasi v1→v2 teruji).
-- Konten: 7 bahasa, 33 pelajaran, 264 soal, 198 kartu. Pelajaran lama v1
+- Konten: 12 bahasa, 48 pelajaran, 384 soal, 288 kartu. Pelajaran lama v1
   (2 per bahasa, 6 bahasa) dipertahankan sebagai `*-u1-l1` dan `*-u4-l1`
   (ts: `ts-u6-l1`) dan diperkaya menjadi 6 kartu + 8 soal; pelajaran acuan
-  `js-u1-l2` dari spek dipakai apa adanya. Python ditambahkan sebagai bahasa ke-7.
+  `js-u1-l2` dari spek dipakai apa adanya. Python ditambahkan sebagai bahasa ke-7,
+  lalu Java, Kotlin, PHP, Swift, Dart masing-masing 3 pelajaran (Fase 2 dimulai).
 - Validator lulus dengan `--min-units=1 --min-lessons=1` karena korpus belum
   8 unit × 3 pelajaran per bahasa seperti target Fase 1 penuh.
 - `node tools/check-out.js`: 29 soal `out` lulus di runtime asli
-  (node, python, node type-stripping untuk TS, rustc, g++, dotnet);
-  4 soal Go tidak dijalankan (tidak ada Go toolchain).
+  (node, python, node type-stripping untuk TS, rustc, g++, dotnet) ditambah
+  3 soal Java via javac; soal Go/Kotlin/PHP/Swift/Dart tidak dijalankan
+  (tidak ada toolchain di mesin pengembangan).
 
 ## Lanjutannya
 

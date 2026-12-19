@@ -34,7 +34,8 @@ function findLesson(id) {
   for (const l of LANGS) { const f = lessonsOf(l).find(x => x.id === id); if (f) return { lesson: f, lang: l }; }
   return null;
 }
-const chip = () => $('#chip').textContent = u('days', alive() ? S.streak : 0);
+const FLAME = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-1.545 3.75 3.75 0 013.255 1.717z"/></svg>';
+const chip = () => $('#chip').innerHTML = FLAME + '<span>' + esc(u('days', alive() ? S.streak : 0)) + '</span>';
 const optOf = e => e[LEN[e[0]]] || {};
 const doneCount = l => lessonsOf(l).filter(x => S.done[x.id]).length;
 
@@ -62,7 +63,7 @@ function home() {
   app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
   <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}</div></section>
   <aside class="statgrid">
-    <div class="statcard"><span>${u('streak')}</span><b class="orn">${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
+    <div class="statcard"><span>${u('streak')}</span><b class="orn flame">${FLAME}${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
     <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
     <div class="statcard"><span>${u('done')}</span><b>${Object.keys(S.done).length}/${totalLessons}</b><em>${totalQ} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'}</em></div>
     <div class="statcard"><span>${u('cardsH')}</span><b>${totalCards}</b><em>${LI == 0 ? 'kartu hafalan' : LI == 1 ? 'flashcards' : 'カード'}</em></div>
