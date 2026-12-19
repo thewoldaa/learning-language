@@ -15,7 +15,20 @@ let S = migrate(JSON.parse(localStorage.getItem(K) || 'null'));
 save0();
 function save0() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
 
-let LI = Math.max(0, CODES.indexOf(localStorage.getItem('kc_lang') || (navigator.language || '').slice(0, 2).replace('ja', 'jp')));
+// Bahasa UI: pilihan user (kc_lang) → kalau belum pernah pilih, deteksi dari bahasa browser.
+function detectLang() {
+  const saved = localStorage.getItem('kc_lang');
+  if (CODES.includes(saved)) return CODES.indexOf(saved);
+  const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+  for (const raw of list) {
+    const c = String(raw || '').toLowerCase();
+    if (c.startsWith('id') || c.startsWith('in')) return 0; // 'in' = kode lama bahasa Indonesia
+    if (c.startsWith('en')) return 1;
+    if (c.startsWith('ja')) return 2;
+  }
+  return 1; // bahasa lain → Inggris
+}
+let LI = detectLang();
 const T = x => Array.isArray(x) ? (x[LI] ?? x[0]) : x;
 const u = (k, ...a) => { const v = UI[k]; return T(typeof v == 'function' ? v(...a) : v); };
 const save = save0;

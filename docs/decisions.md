@@ -40,6 +40,10 @@
 - Animasi boot (kursor) dihapus. Halaman tampil instan saat load/reload — tidak
   ada overlay, tidak ada penundaan. Animasi masuk `pgenter` tetap ada (fade halus
   tiap pindah halaman) dan di-gate `prefers-reduced-motion` lewat CSS.
+- Bahasa UI awal dideteksi dari bahasa browser (`navigator.languages`, fallback
+  `navigator.language`): `id`/`in` → ID, `en` → EN, `ja` → JP, bahasa lain → EN.
+  Kalau user pernah memilih lewat tombol ID/EN/JP, pilihan itu (`kc_lang`) yang
+  dipakai dan menang atas deteksi.
 - Suara memakai Web Audio API (oscillator, tanpa file). `kc_snd` = '0' mematikan;
   tombol #snd di header. Nada naik untuk benar, turun untuk salah, arpeggio untuk
   layar hasil.
