@@ -1,0 +1,58 @@
+// Teks multi-bahasa ditulis sebagai P('id | en | jp') -> urutan [id, en, jp].
+// Latihan: ['c', tanya, [pilihan], indeksBenar, alasan] | ['o', tanya, [token urut], alasan] | ['f', tanya, 'kode ___', jawaban, alasan]
+const P=s=>s.split(' | ');
+const UI={
+tag:P('Belajar kode | Learn to code | プログラミングを学ぶ'),
+h1a:P('Satu soal kecil, | One small question, | 小さな問題を、'),
+h1b:P('setiap hari. | every day. | 毎日ひとつ。'),
+lead:P('Pilih bahasa, baca konsep singkat, hafalkan lewat kartu, lalu susun kodenya sendiri. | Pick a language, read a short concept, memorize with cards, then build the code yourself. | 言語を選び、短い解説を読み、カードで覚えて、自分でコードを組み立てよう。'),
+streak:P('hari beruntun | day streak | 日連続'),done:P('pelajaran selesai | lessons done | 完了したレッスン'),
+pick:P('Pilih bahasa | Choose a language | 言語を選ぶ'),all:P('Semua bahasa | All languages | すべての言語'),
+lessons:P('Pelajaran | Lessons | レッスン'),cardsH:P('Kartu hafalan | Flashcards | フラッシュカード'),
+drill:n=>[`Latih ${n} kartu`,`Review ${n} cards`,`${n}枚のカードを復習`],
+src:P('Sumber resmi | Official sources | 公式ソース'),fin:P('Selesai | Done | 完了'),start:P('Mulai | Start | 開始'),
+les:P('Pelajaran | Lesson | レッスン'),quick:P('Kartu singkat | Quick cards | ポイントカード'),
+begin:P('Mulai latihan | Start practice | 練習を始める'),exit:P('Keluar | Exit | 終了'),
+ph:P('Ketik jawabanmu | Type your answer | 答えを入力'),check:P('Periksa | Check | 確認'),next:P('Lanjut | Next | 次へ'),
+ok:P('Benar. | Correct. | 正解。 '),no:P('Belum tepat. | Not quite. | おしい。 '),ans:P('Jawaban: | Answer: | 答え: '),
+score:(a,b)=>[`${a} dari ${b} benar`,`${a} of ${b} correct`,`${b}問中${a}問正解`],
+gain:(g,s)=>[`+${g} XP. Runtun kamu sekarang ${s} hari.`,`+${g} XP. Your streak is now ${s} days.`,`+${g} XP。連続記録は${s}日になりました。`],
+back:n=>[`Kembali ke ${n}`,`Back to ${n}`,`${n}に戻る`],rev:P('Latih kartu | Review cards | カードを復習'),
+q:P('Pertanyaan | Question | 質問'),a:P('Jawaban | Answer | 答え'),flip:P('Ketuk kartu untuk membalik | Tap the card to flip | カードをタップして裏返す'),
+forgot:P('Lupa | Forgot | 忘れた'),know:P('Ingat | Got it | 覚えた'),sess:P('Sesi selesai | Session complete | セッション完了'),
+revd:n=>[`${n} kartu ditinjau`,`${n} cards reviewed`,`${n}枚を復習しました`],
+note:P('Kartu yang kamu lupakan muncul lebih dulu di sesi berikutnya. | Cards you forgot come first next session. | 忘れたカードは次回先に出ます。'),
+days:n=>[`${n} hari`,`${n} days`,`${n}日`],
+sync:P('Sinkron | Sync | 同期'),syncT:P('Sinkron HP dan PC | Sync phone and PC | スマホとPCを同期'),
+syncP:P('Progres tersimpan di browser ini. Salin kode di bawah, lalu tempel di perangkat lain. | Progress is stored in this browser. Copy the code below and paste it on another device. | 進捗はこのブラウザに保存されます。下のコードをコピーして別の端末に貼り付けてください。'),
+yc:P('Kode progres kamu | Your progress code | あなたの進捗コード'),cp:P('Salin kode | Copy code | コードをコピー'),
+pc:P('Tempel kode dari perangkat lain | Paste a code from another device | 別の端末のコードを貼り付け'),ld:P('Muat progres | Load progress | 進捗を読み込む'),
+cl:P('Tutup | Close | 閉じる'),copied:P('Kode tersalin. | Code copied. | コピーしました。'),bad:P('Kode tidak valid. | Invalid code. | コードが無効です。'),
+title:P('Learning Language — belajar bahasa pemrograman | Learning Language — learn programming languages | Learning Language — プログラミング言語を学ぶ')};
+
+const LANGS=[];
+Object.assign(UI,{
+ unit:n=>[`Unit ${n}`,`Unit ${n}`,`ユニット${n}`],
+ lvl:P('Tingkat | Level | レベル'),
+ ex:P('Contoh kode | Code examples | コード例'),
+ sources:P('Sumber belajar | Study sources | 学習リソース'),
+ hint:P('Petunjuk | Hint | ヒント'),
+ tTrue:P('Benar | True | 正しい'),tFalse:P('Salah | False | 誤り'),
+ tipMs:P('Pilih semua yang benar. | Select all that apply. | 当てはまるものをすべて選んでください。'),
+ tipM:P('Ketuk satu item di kiri, lalu pasangannya di kanan. | Tap an item on the left, then its match on the right. | 左の項目をタップし、次に右の対応する項目をタップしてください。'),
+ tipBug:P('Ketuk baris yang bermasalah. | Tap the faulty line. | 問題のある行をタップしてください。'),
+ tipFix:P('Perbaiki baris ini, lalu periksa. | Fix this line, then check. | この行を修正して確認してください。'),
+ tipW:P('Tulis kodenya sendiri. | Write the code yourself. | 自分でコードを書いてください。'),
+ tipP:P('Urutkan baris kode. | Put the code lines in order. | コードの行を正しい順序に並べてください。'),
+ tipOut:P('Ketik persis hasil yang tercetak. | Type exactly what gets printed. | 出力される内容をそのまま入力してください。'),
+ tipO:P('Ketuk token untuk memasang atau melepas. | Tap tokens to place or remove them. | トークンをタップして配置・取り消しします。'),
+ retry:P('Soal yang salah akan muncul lagi di akhir. | Missed questions come back at the end. | 間違えた問題は最後にもう一度出ます。'),
+ perfect:P('Tanpa kesalahan. | No mistakes. | ノーミス。'),
+ mix:P('Latihan campuran | Mixed practice | ミックス練習'),
+ mixD:P('10 soal dari pelajaran yang sudah selesai. | 10 questions from lessons you have finished. | 完了したレッスンから10問。'),
+ mixNone:P('Selesaikan satu pelajaran dulu untuk membuka latihan campuran. | Finish one lesson first to unlock mixed practice. | ミックス練習を使うには、まずレッスンを1つ完了してください。'),
+ prog:(a,b)=>[`${a} dari ${b} pelajaran`,`${a} of ${b} lessons`,`${b}レッスン中${a}完了`],
+ first:(a,b)=>[`${a} dari ${b} benar pada percobaan pertama`,`${a} of ${b} correct on the first try`,`${b}問中${a}問が一発正解`],
+ pairBad:P('Pasangan belum tepat. | That pair does not match. | その組み合わせは違います。'),
+ pairsOk:P('Semua pasangan benar. | All pairs matched. | すべて正しく組み合わせました。')
+});

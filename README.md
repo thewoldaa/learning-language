@@ -1,0 +1,83 @@
+# Learning Language
+
+Situs belajar bahasa pemrograman dalam 3 bahasa antarmuka dan materi: ID, EN, JP.
+Pelajaran singkat, kartu hafalan, dan latihan interaktif dengan 11 jenis soal:
+pilihan ganda (`c`), benar/salah (`tf`), pilih semua yang benar (`ms`), susun token (`o`),
+susun baris kode (`p`), isi kosong (`f`), tebak output (`out`), cari baris salah (`bug`),
+perbaiki baris (`fix`), pasangkan (`m`), dan tulis sendiri (`w`).
+XP, streak harian, antrean ulang soal yang salah, petunjuk bertahap, dan latihan campuran
+10 soal dari pelajaran yang sudah selesai. Situs statis tanpa build (GitHub Pages).
+
+## Isi saat ini
+
+7 bahasa (JavaScript, TypeScript, Rust, C++, C#, Go, Python) · 33 pelajaran ·
+264 soal · 198 kartu. Rincian per bahasa:
+
+| Bahasa | Pelajaran | Soal | Kartu |
+|---|---:|---:|---:|
+| JavaScript | 8 | 64 | 48 |
+| TypeScript | 4 | 32 | 24 |
+| Rust | 3 | 24 | 18 |
+| C++ | 4 | 32 | 24 |
+| C# | 4 | 32 | 24 |
+| Go | 4 | 32 | 24 |
+| Python | 6 | 48 | 36 |
+
+Target penuh Fase 1 menurut spek adalah 24 pelajaran per bahasa (8 unit × 3);
+korpus saat ini masih sebagian — struktur datanya sudah v2 penuh sehingga
+penambahan pelajaran tinggal mengisi unit berikutnya.
+
+## Struktur
+
+```
+index.html          memuat semua data/*.js lalu app.js
+style.css           tampilan + komponen soal baru
+app.js              mesin latihan v2 (11 jenis soal, migrasi, campuran)
+data/core.js        P(), UI 3 bahasa, LANGS=[]
+data/<id>.js        satu file per bahasa: units[].ls[] berisi pelajaran
+tools/validate.js   pemeriksa struktur & konten
+tools/check-out.js  menjalankan soal `out` di runtime asli dan membandingkan
+docs/decisions.md   keputusan & status
+learning-language-expansion-spec.md   spek pembuatan
+```
+
+## Hosting di GitHub Pages (sudah aktif)
+
+Repo publik: <https://github.com/thewoldaa/learning-language> →
+situs: <https://thewoldaa.github.io/learning-language/>.
+Source Pages: branch `main`, folder `/ (root)`.
+
+## Menambah materi
+
+Semua materi ada di `data/<id>.js`. Setiap teks prosa ditulis
+`P('id | en | jp')` (hati-hati: teks tidak boleh mengandung ` | ` — pakai kata
+atau `-` sebagai gantinya). Satu pelajaran berbentuk:
+
+```js
+{id:'js-u2-l3', lvl:1, t:P('...'), x:P('...'), c:'...kode...',
+ k:[[P('tanya'), P('jawab')], ...],          // tepat 6 kartu
+ src:[['nama','https://...'], ['nama','https://...']],  // minimal 2
+ e:[['c', P('...'), [...], 0, P('...')], ...]}           // tepat 8 soal
+```
+
+Jenis soal dan bentuknya mengikuti bagian 4.3 spek; minimal 6 jenis berbeda
+per pelajaran dan tidak boleh ada 3 jenis sama berturut-turut. `id` pelajaran
+stabil dan tidak boleh berubah setelah rilis.
+
+## Validasi
+
+```bash
+node tools/validate.js --min-units=1 --min-lessons=1   # korpus saat ini (sebagian)
+node tools/check-out.js                               # verifikasi jawaban out
+```
+
+`--min-units`/`--min-lessons` hanya untuk korpus sebagian; rilis penuh Fase 1
+memakai nilai bawaan (8 unit, 3 pelajaran per unit). Butuh runtime asli
+(node, python, rustc, g++, dotnet) untuk `check-out.js`; soal Go belum
+terverifikasi runtime karena tidak ada Go toolchain di mesin pengembangan.
+
+## Progres dan streak
+
+Disimpan di localStorage browser (kunci `kalcode`, format v2; progres format
+lama otomatis dimigrasi). Pindah HP ke PC: tombol "Sinkron" > salin kode >
+tempel di perangkat lain.
