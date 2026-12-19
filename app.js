@@ -344,6 +344,7 @@ function mixedPage(langId) {
   runPractice(items, 'mixed', { langId: langId || '', langName: l ? l.n : '' });
 }
 
+let fcKeyHandler = null;
 function cardsPage(param) {
   let cards = [], titleBack = '#/', langObj = null;
   const lg = get(param);
@@ -357,15 +358,29 @@ function cardsPage(param) {
   }
   cards.sort((a, b) => (S.box[a.key] || 0) - (S.box[b.key] || 0));
   let n = 0, flip = false;
+  function flipCard() {
+    if (flip) return; flip = true;
+    const el = $('#fc'); if (el) { el.classList.add('flipped'); el.setAttribute('aria-label', u('a')); }
+    const g = $('#grade'); if (g) g.hidden = false;
+    const h = $('#fchint'); if (h) h.hidden = true;
+  }
+  if (fcKeyHandler) removeEventListener('keydown', fcKeyHandler);
+  fcKeyHandler = ev => { if (ev.code === 'Space' && !ev.repeat && !flip) { ev.preventDefault(); flipCard(); } };
+  addEventListener('keydown', fcKeyHandler);
   function draw() {
     if (n >= cards.length) {
+      if (fcKeyHandler) { removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
       app.innerHTML = `<section class="fin"><p class="eyebrow">${u('sess')}</p><h1>${u('revd', cards.length)}</h1><p class="lead">${u('note')}</p><div style="margin-top:2rem"><a class="btn" href="${titleBack}">${u('back', langObj ? langObj.n : '')}</a></div></section>`; return;
     }
     const c = cards[n];
     app.innerHTML = `<div class="pbar"><a href="${titleBack}">${u('exit')}</a><div class="track"><div style="transform:scaleX(${cards.length ? n / cards.length : 0})"></div></div></div>
-    <button class="fc" id="fc"><span>${flip ? u('a') : u('q')}</span><p>${esc(T(flip ? c.k[1] : c.k[0]))}</p></button>
-    ${flip ? `<div class="two"><button class="ghost-btn" data-r="0">${u('forgot')}</button><button class="btn" data-r="1">${u('know')}</button></div>` : `<p class="hint">${u('flip')}</p>`}`;
-    $('#fc').onclick = () => { if (!flip) { flip = true; draw(); } };
+    <div class="fcscene"><button class="fc3d" id="fc" aria-label="${u('q')}">
+      <span class="fcface ffront"><span class="fclabel">${u('q')}</span><p>${esc(T(c.k[0]))}</p><span class="fctap">${u('flip')}</span></span>
+      <span class="fcface fback"><span class="fclabel">${u('a')}</span><p>${esc(T(c.k[1]))}</p></span>
+    </button></div>
+    <div class="two" id="grade" hidden><button class="ghost-btn" data-r="0">${u('forgot')}</button><button class="btn" data-r="1">${u('know')}</button></div>
+    <p class="hint" id="fchint">${u('flip')}</p>`;
+    $('#fc').onclick = flipCard;
     app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
       S.box[c.key] = +b.dataset.r ? Math.min(3, (S.box[c.key] || 0) + 1) : 0;
       S.xp += 2; tick(); save(); chip(); n++; flip = false; draw();
@@ -375,6 +390,7 @@ function cardsPage(param) {
 }
 
 function route() {
+  if (fcKeyHandler) { removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
   const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean); // ['l','js'] dst
   statics(); chip();
   try {

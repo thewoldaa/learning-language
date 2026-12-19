@@ -18,7 +18,7 @@ ok:P('Benar. | Correct. | 正解。 '),no:P('Belum tepat. | Not quite. | おし�
 score:(a,b)=>[`${a} dari ${b} benar`,`${a} of ${b} correct`,`${b}問中${a}問正解`],
 gain:(g,s)=>[`+${g} XP. Runtun kamu sekarang ${s} hari.`,`+${g} XP. Your streak is now ${s} days.`,`+${g} XP。連続記録は${s}日になりました。`],
 back:n=>[`Kembali ke ${n}`,`Back to ${n}`,`${n}に戻る`],rev:P('Latih kartu | Review cards | カードを復習'),
-q:P('Pertanyaan | Question | 質問'),a:P('Jawaban | Answer | 答え'),flip:P('Ketuk kartu untuk membalik | Tap the card to flip | カードをタップして裏返す'),
+q:P('Pertanyaan | Question | 質問'),a:P('Jawaban | Answer | 答え'),flip:P('Klik kartu atau tekan Spasi untuk membalik | Click the card or press Space to flip | カードをクリックするかスペースキーで裏返します'),
 forgot:P('Lupa | Forgot | 忘れた'),know:P('Ingat | Got it | 覚えた'),sess:P('Sesi selesai | Session complete | セッション完了'),
 revd:n=>[`${n} kartu ditinjau`,`${n} cards reviewed`,`${n}枚を復習しました`],
 note:P('Kartu yang kamu lupakan muncul lebih dulu di sesi berikutnya. | Cards you forgot come first next session. | 忘れたカードは次回先に出ます。'),
