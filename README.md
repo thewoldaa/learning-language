@@ -76,6 +76,9 @@ node tools/validate.js --min-units=1 --min-lessons=1   # korpus saat ini (sebagi
 node tools/check-out.js                               # verifikasi jawaban out
 ```
 
+Ikon logo bahasa di beranda diambil dari path Simple Icons (CC0) dan ditanam
+di `app.js` sebagai `LANGICON`; warnanya `currentColor` sehingga ikut tema.
+
 `--min-units`/`--min-lessons` hanya untuk korpus sebagian; rilis penuh Fase 1
 memakai nilai bawaan (8 unit, 3 pelajaran per unit). Butuh runtime asli
 (node, python, rustc, g++, dotnet, javac) untuk `check-out.js`; soal Go, Kotlin,
