@@ -394,6 +394,7 @@ function route() {
   if (fcKeyHandler) { removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
   const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean); // ['l','js'] dst
   statics(); chip();
+  app.classList.remove('pgenter'); void app.offsetWidth; // ulang animasi masuk tiap pindah halaman
   try {
     if (!parts.length) { scrollTo(0, 0); return home(); }
     const [r, a, b] = parts;
@@ -407,6 +408,7 @@ function route() {
     if (r === 'r') return mixedPage(a || null);
     return home();
   } catch (e) { console.error(e); return home(); }
+  finally { app.classList.add('pgenter'); clearTimeout(route._t); route._t = setTimeout(() => app.classList.remove('pgenter'), 700); }
 }
 document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { LI = CODES.indexOf(b.dataset.l); localStorage.setItem('kc_lang', b.dataset.l); route(); });
 document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { localStorage.setItem('kc_theme', b.dataset.th); applyTheme(); });

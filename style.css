@@ -61,6 +61,30 @@ h1 span{color:var(--mu)}
 .langs b{font-weight:700;font-size:1.05rem}.langs span{color:var(--mu);font-size:.9rem}
 em{font:normal .85rem Outfit,sans-serif;color:var(--mu)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes enterin{from{opacity:0;transform:translateY(10px)}}
+@keyframes barin{from{opacity:0;transform:translateY(24px)}}
+#app.pgenter{animation:enterin .45s cubic-bezier(.22,.8,.32,1) both}
+#app.pgenter .hero>*{animation:enterin .55s cubic-bezier(.22,.8,.32,1) both}
+#app.pgenter .hero>*:nth-child(2){animation-delay:.06s}
+#app.pgenter .hero>*:nth-child(3){animation-delay:.12s}
+#app.pgenter .hero>*:nth-child(4){animation-delay:.16s}
+#app.pgenter .statgrid .statcard{animation:enterin .5s cubic-bezier(.22,.8,.32,1) both}
+#app.pgenter .statgrid .statcard:nth-child(1){animation-delay:.10s}
+#app.pgenter .statgrid .statcard:nth-child(2){animation-delay:.16s}
+#app.pgenter .statgrid .statcard:nth-child(3){animation-delay:.22s}
+#app.pgenter .statgrid .statcard:nth-child(4){animation-delay:.28s}
+#app.pgenter .card,#app.pgenter .unit,#app.pgenter .mcard,#app.pgenter .qcard,#app.pgenter .ready,#app.pgenter .src{animation:enterin .45s cubic-bezier(.22,.8,.32,1) both}
+#app.pgenter .unit:nth-of-type(2),#app.pgenter .mcard:nth-of-type(2){animation-delay:.05s}
+#app.pgenter .unit:nth-of-type(3),#app.pgenter .mcard:nth-of-type(3){animation-delay:.10s}
+#app.pgenter .unit:nth-of-type(4),#app.pgenter .mcard:nth-of-type(4){animation-delay:.15s}
+#app.pgenter .mcard:nth-of-type(5),#app.pgenter .unit:nth-of-type(5){animation-delay:.20s}
+#app.pgenter .qcard .opts>*{animation:enterin .35s cubic-bezier(.22,.8,.32,1) both}
+#app.pgenter .qcard .opts>*:nth-child(1){animation-delay:.04s}
+#app.pgenter .qcard .opts>*:nth-child(2){animation-delay:.08s}
+#app.pgenter .qcard .opts>*:nth-child(3){animation-delay:.12s}
+#app.pgenter .qcard .opts>*:nth-child(4){animation-delay:.16s}
+#app.pgenter .qcard .opts>*:nth-child(5){animation-delay:.20s}
+#app.pgenter .bar{animation:barin .4s cubic-bezier(.22,.8,.32,1) both}
 .crumbs{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;color:var(--mu);font-size:.9rem;margin-bottom:1rem}
 .crumbs a:hover{color:var(--ac)}.crumbs b{color:var(--tx);font-weight:700}
 .pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
