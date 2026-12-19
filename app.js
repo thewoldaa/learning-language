@@ -54,6 +54,31 @@ function findLesson(id) {
 }
 const doneCountMeta = m => Object.keys(S.done).filter(k => k.startsWith(m.id + '-')).length;
 const FLAME = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-1.545 3.75 3.75 0 013.255 1.717z"/></svg>';
+const SND_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 011.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 11-1.06-1.06 8.25 8.25 0 000-11.668.75.75 0 010-1.06z"/><path d="M15.932 7.757a.75.75 0 011.061 0 6 6 0 010 8.486.75.75 0 01-1.06-1.06 4.5 4.5 0 000-6.366.75.75 0 010-1.06z"/></svg>';
+const SND_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM17.78 9.22a.75.75 0 10-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 001.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 101.06-1.06L20.56 12l1.72-1.72a.75.75 0 00-1.06-1.06l-1.72 1.72-1.72-1.72z"/></svg>';
+// Sound effect sederhana lewat Web Audio (tanpa file). Default nyala; bisa dimatikan lewat tombol.
+let AC = null;
+const sndOn = () => localStorage.getItem('kc_snd') !== '0';
+function beep(seq) {
+  if (!sndOn()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    let t = AC.currentTime;
+    for (const [freq, dur, type, vol] of seq) {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .12, t + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02); t += dur * .85;
+    }
+  } catch (e) { }
+}
+const sfxOk = () => beep([[660, .12, 'sine', .11], [880, .18, 'sine', .11]]);
+const sfxNo = () => beep([[220, .16, 'square', .07], [160, .22, 'square', .07]]);
+const sfxFin = () => beep([[523, .12], [659, .12], [784, .12], [1046, .25]]);
+const sfxTap = () => beep([[520, .05, 'sine', .05]]);
+function applySnd() { const b = $('#snd'); if (!b) return; b.innerHTML = (sndOn() ? SND_ON : SND_OFF) + '<span>' + esc(u(sndOn() ? 'sndOn' : 'sndOff')) + '</span>'; b.setAttribute('aria-pressed', String(sndOn())); }
 const chip = () => $('#chip').innerHTML = FLAME + '<span>' + esc(u('days', alive() ? S.streak : 0)) + '</span>';
 const optOf = e => e[LEN[e[0]]] || {};
 const doneCount = l => lessonsOf(l).filter(x => S.done[x.id]).length;
@@ -68,7 +93,7 @@ function applyTheme() {
   document.querySelectorAll('[data-th]').forEach(b => { const on = b.dataset.th === pref; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
 }
 function statics() {
-  applyTheme();
+  applyTheme(); applySnd();
   document.documentElement.lang = ['id', 'en', 'ja'][LI]; document.title = u('title');
   document.querySelectorAll('[data-k]').forEach(e => e.textContent = u(e.dataset.k));
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.l == CODES[LI]));
@@ -264,7 +289,17 @@ function runPractice(items, mode, meta) {
     <section class="qa qcard"><div class="qhead"><span class="pill soft">${u('soalDari', Math.min(qNo, qTotal), qTotal)}</span>${statusTxt}</div><h2>${esc(T(e[1]))}</h2>${body(e)}${whyPanel}</section>
     <footer class="bar ${done ? (right ? 'good' : 'bad') : ''}" aria-live="polite"><div>${msg}</div><button class="btn" id="go">${done ? u('next') : u('check')}</button></footer>`;
 
-    app.querySelectorAll('[data-j]').forEach(x => x.onclick = () => { if (done) return; const j = +x.dataset.j; if (e[0] === 'c') sel = j; else if (e[0] === 'tf') tfSel = j === 1; else if (e[0] === 'ms') msSel.has(j) ? msSel.delete(j) : msSel.add(j); draw(); });
+    app.querySelectorAll('[data-j]').forEach(x => x.onclick = () => {
+      if (done) return; const j = +x.dataset.j;
+      if (e[0] === 'c' || e[0] === 'tf') {
+        // pilihan tunggal: langsung dinilai (benar/salah + suara + tombol Lanjut)
+        if (e[0] === 'c') sel = j; else tfSel = j === 1;
+        $('#go').click();
+        return;
+      }
+      if (e[0] === 'ms') msSel.has(j) ? msSel.delete(j) : msSel.add(j);
+      draw();
+    });
     app.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { if (!done) { tk.push(+x.dataset.a); draw(); } });
     app.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { if (!done) { tk = tk.filter(j => j != +x.dataset.r); draw(); } });
     app.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { if (!done) { bugSel = +x.dataset.b; draw(); } });
@@ -284,6 +319,7 @@ function runPractice(items, mode, meta) {
       if (done) { pos++; initState(queue[pos] || {}); if (pos < queue.length) draw(); else fin(); return; }
       if (!canCheck(e)) { draw(); return; }
       right = checkRight(e); done = true;
+      right ? sfxOk() : sfxNo();
       const st = stats[cur.qid] || (stats[cur.qid] = { tried: false });
       if (mode === 'lesson') {
         if (right) {
@@ -304,7 +340,11 @@ function runPractice(items, mode, meta) {
   }
 
   function fin() {
-    tick();
+    tick(); sfxFin();
+    const total = mode === 'lesson' ? totalUnique : items.length;
+    const pct = total ? Math.round(firstOk / total * 100) : 0;
+    const ring = `<div class="scorewrap"><div class="ring" style="--p:${pct}"><b>${pct}%</b><span>${u('persen')}</span></div>
+      <div class="scoreside"><p class="eyebrow">${u('hasil')}</p><h1>${u('score', firstOk, total)}</h1><p class="lead">${u('first', firstOk, total)}</p><p class="lead">${u('gain', gained, S.streak)}</p></div></div>`;
     if (mode === 'lesson') {
       const bonus = 5 + ((!anyWrong && !anyHint) ? 10 : 0);
       gained += bonus; S.xp += bonus;
@@ -312,10 +352,11 @@ function runPractice(items, mode, meta) {
       S.best[meta.lessonId] = Math.max(S.best[meta.lessonId] || 0, firstOk);
       save(); chip();
       const perfect = !anyWrong && !anyHint;
-      app.innerHTML = `<section class="fin"><p class="eyebrow">${u('fin')}</p><h1>${u('score', firstOk, totalUnique)}</h1><p class="lead">${u('first', firstOk, totalUnique)}</p><p class="lead">${u('gain', gained, S.streak)}${perfect ? ' ' + u('perfect') : ''}</p><div style="margin-top:2rem"><a class="btn" href="#/t/${meta.lessonId}">${u('back', meta.langName || '')}</a><a class="ghost-btn" href="#/f/${meta.lessonId}">${u('rev')}</a> <a class="ghost-btn" href="#/r/${meta.langId || ''}">${u('mix')}</a></div></section>`;
+      app.innerHTML = `<section class="fin">${ring}${perfect ? `<p class="lead perfect">${u('perfect')}</p>` : ''}<div style="margin-top:2rem"><a class="btn" href="#/t/${meta.lessonId}">${u('back', meta.langName || '')}</a><a class="ghost-btn" href="#/f/${meta.lessonId}">${u('rev')}</a> <a class="ghost-btn" href="#/r/${meta.langId || ''}">${u('mix')}</a> <button class="ghost-btn" id="again">${u('ulangi')}</button></div></section>`;
+      $('#again').onclick = () => lessonPractice(meta.lessonId);
     } else {
       save(); chip();
-      app.innerHTML = `<section class="fin"><p class="eyebrow">${u('mix')}</p><h1>${u('score', firstOk, items.length)}</h1><p class="lead">${u('gain', gained, S.streak)}</p><div style="margin-top:2rem"><a class="btn" href="#/">${u('all')}</a>${meta.langId ? `<a class="ghost-btn" href="#/l/${meta.langId}">${u('back', meta.langName || '')}</a>` : ''}</div></section>`;
+      app.innerHTML = `<section class="fin">${ring}<div style="margin-top:2rem"><a class="btn" href="#/">${u('all')}</a>${meta.langId ? `<a class="ghost-btn" href="#/l/${meta.langId}">${u('back', meta.langName || '')}</a>` : ''}</div></section>`;
     }
   }
   if (queue.length) { initState(queue[0]); draw(); } else fin();
@@ -449,6 +490,7 @@ document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { LI = C
 document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { localStorage.setItem('kc_theme', b.dataset.th); applyTheme(); });
 if (themeMQ.addEventListener) themeMQ.addEventListener('change', () => { if ((localStorage.getItem('kc_theme') || 'system') === 'system') applyTheme(); });
 applyTheme();
+$('#snd').onclick = () => { localStorage.setItem('kc_snd', sndOn() ? '0' : '1'); applySnd(); if (sndOn()) sfxTap(); };
 $('#sync').onclick = () => { $('#ex').value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#msg').textContent = ''; $('#dlg').showModal(); };
 $('#cp').onclick = () => { navigator.clipboard.writeText($('#ex').value); $('#msg').textContent = u('copied'); };
 $('#imp').onclick = () => {
@@ -459,6 +501,49 @@ $('#imp').onclick = () => {
   } catch (e) { $('#msg').textContent = u('bad'); }
 };
 addEventListener('hashchange', route); route();
+// ---- Animasi boot: kursor mengetik, sempat typo, dihapus, lalu diperbaiki ----
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function bootAnim() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (sessionStorage.getItem('kc_boot')) return; sessionStorage.setItem('kc_boot', '1');
+  const el = document.createElement('div'); el.id = 'boot'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="bootin"><div class="bootmock"><i class="bm"></i><i class="bm"></i><i class="bm"></i><i class="bm"></i><i class="bm"></i><i class="bm"></i></div>
+    <div class="bootline"><span id="boottxt"></span><i class="bootcaret"></i></div>
+    <p class="bootsub">${esc(u('bootSub'))}</p>
+    <svg class="bootcur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.2 19.8 10l-6.4 1.5-1.5 6.4z"/></svg></div>`;
+  document.body.appendChild(el);
+  let skipped = false;
+  const skip = () => { skipped = true; };
+  el.addEventListener('click', skip); addEventListener('keydown', skip, { once: true });
+  const cur = el.querySelector('.bootcur'), bms = [...el.querySelectorAll('.bm')];
+  const base = el.querySelector('.bootin').getBoundingClientRect();
+  const goto = (x, y, s) => { cur.style.transform = `translate(${x - base.left}px, ${y - base.top}px) scale(${s || 1})`; };
+  const step = async ms => { if (skipped) throw 'skip'; await sleep(ms); };
+  try {
+    await step(100);
+    for (const b of bms) {
+      const r = b.getBoundingClientRect();
+      goto(r.left + r.width / 2 - 4, r.top + r.height / 2 - 2); await step(150);
+      b.classList.add('on'); goto(r.left + r.width / 2 - 4, r.top + r.height / 2 - 2, .82); await step(55);
+      goto(r.left + r.width / 2 - 4, r.top + r.height / 2 - 2, 1);
+    }
+    const line = el.querySelector('.bootline').getBoundingClientRect();
+    goto(line.left + line.width / 2, line.top + line.height / 2);
+    await step(220);
+    const t = document.getElementById('boottxt');
+    const typo = String(u('bootTypo')), word = String(u('bootWord'));
+    for (const ch of [...typo]) { t.textContent += ch; await step(50); }
+    await step(400);
+    let n = 0; while (n < typo.length && n < word.length && typo[n] === word[n]) n++;
+    while (t.textContent.length > n) { t.textContent = t.textContent.slice(0, -1); await step(50); }
+    for (const ch of [...word.slice(n)]) { t.textContent += ch; await step(50); }
+    await step(200);
+    t.textContent = word + ' ✓ ' + String(u('bootDone'));
+    await step(300);
+  } catch (e) { }
+  el.classList.add('out'); await sleep(420); el.remove();
+}
+bootAnim();
 // prefetch: arahkan kursor ke kartu bahasa → muat datanya lebih awal
 document.addEventListener('mouseover', e => {
   const a = e.target.closest && e.target.closest('a[href^="#/l/"]');

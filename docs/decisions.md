@@ -34,3 +34,18 @@
 - Lengkapi tiap bahasa menjadi 8 unit × 3 pelajaran sesuai kurikulum spek
   bagian 7 dan 8 (Java, Kotlin, PHP, Swift, Dart untuk Fase 2), lalu jalankan
   `node tools/validate.js` (bawaan) dan `--links` sebelum rilis penuh.
+
+## Keputusan UX (animasi & suara)
+
+- Animasi boot (`#boot`) tampil sekali per sesi (`sessionStorage kc_boot`), hanya
+  bila `prefers-reduced-motion` tidak aktif. Kursor palsu "membangun" 6 kotak
+  skeleton, lalu mengetik kata dengan typo (`bootTypo`), menghapus, dan
+  memperbaikinya (`bootWord`) ? "? siap". Bisa di-skip dengan klik/tombol apa pun.
+- Suara memakai Web Audio API (oscillator, tanpa file). `kc_snd` = '0' mematikan;
+  tombol #snd di header. Nada naik untuk benar, turun untuk salah, arpeggio untuk
+  layar hasil.
+- Pilihan tunggal (`c`, `tf`) langsung dinilai saat diklik (tanpa tekan Periksa):
+  benar/salah + suara + Pembahasan + tombol Lanjut.
+- Layar hasil (`fin`) menampilkan cincin persentase + skor + XP + tombol Ulangi.
+- Typo konten diperbaiki: `quotion` ? `quotient` (go-u4-l1), `Kemana` ? `Ke mana`
+  (cs-u4-l1).
