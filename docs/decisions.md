@@ -37,7 +37,7 @@
 
 ## Keputusan UX (animasi & suara)
 
-- Animasi boot (`#boot`) tampil sekali per sesi (`sessionStorage kc_boot`), hanya
+- Animasi boot (`#boot`) tampil setiap kali halaman dibuka/di-reload, hanya
   bila `prefers-reduced-motion` tidak aktif. Kursor palsu "membangun" 6 kotak
   skeleton, lalu mengetik kata dengan typo (`bootTypo`), menghapus, dan
   memperbaikinya (`bootWord`) ? "? siap". Bisa di-skip dengan klik/tombol apa pun.

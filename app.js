@@ -505,7 +505,6 @@ addEventListener('hashchange', route); route();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function bootAnim() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (sessionStorage.getItem('kc_boot')) return; sessionStorage.setItem('kc_boot', '1');
   const el = document.createElement('div'); el.id = 'boot'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="bootin"><div class="bootmock"><i class="bm"></i><i class="bm"></i><i class="bm"></i><i class="bm"></i><i class="bm"></i><i class="bm"></i></div>
     <div class="bootline"><span id="boottxt"></span><i class="bootcaret"></i></div>
