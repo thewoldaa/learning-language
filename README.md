@@ -1,9 +1,9 @@
 # Learning Language
 
-### 👉 **[Open the site → thewoldaa.github.io/learning-language](https://thewoldaa.github.io/learning-language/)**
+### **[Open the site: thewoldaa.github.io/learning-language](https://thewoldaa.github.io/learning-language/)**
 
 Learn programming languages in a tiny, fast static site. Short lessons, flashcards,
-and interactive practice with 11 question types — in 3 interface/material languages:
+and interactive practice with 11 question types, in 3 interface/material languages:
 **ID / EN / JP**.
 
 [![Live site](https://img.shields.io/badge/live%20site-thewoldaa.github.io%2Flearning--language-E4562F)](https://thewoldaa.github.io/learning-language/)
