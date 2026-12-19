@@ -37,14 +37,9 @@
 
 ## Keputusan UX (animasi & suara)
 
-- Animasi boot tampil setiap kali halaman dibuka/di-reload (dan tiap rute awal):
-  kursor (`#bootcur`) terbang ke bagian-bagian halaman (hero, statistik, daftar
-  bahasa) lalu "mengklik" satu per satu — bagian itu baru muncul (`#app.booting >
-  *` opacity 0 → `.booton`). Setelah itu toast bawah mengetik kata dengan typo
-  (`bootTypo`), menghapus, dan memperbaikinya (`bootWord`) → "✓ siap". Bisa
-  di-skip dengan klik/tombol apa pun. Tidak lagi di-gate `prefers-reduced-motion`
-  (animasi pendek dan bisa di-skip) supaya tetap muncul di browser yang
-  mengurangi animasi.
+- Animasi boot (kursor) dihapus. Halaman tampil instan saat load/reload — tidak
+  ada overlay, tidak ada penundaan. Animasi masuk `pgenter` tetap ada (fade halus
+  tiap pindah halaman) dan di-gate `prefers-reduced-motion` lewat CSS.
 - Suara memakai Web Audio API (oscillator, tanpa file). `kc_snd` = '0' mematikan;
   tombol #snd di header. Nada naik untuk benar, turun untuk salah, arpeggio untuk
   layar hasil.

@@ -500,59 +500,7 @@ $('#imp').onclick = () => {
     S = migrate(v); save(); $('#dlg').close(); route();
   } catch (e) { $('#msg').textContent = u('bad'); }
 };
-addEventListener('hashchange', route); route().then(() => bootOnce());
-// ---- Animasi boot: kursor mengklik bagian halaman satu per satu → bagian itu muncul ----
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-let __booted = false;
-async function bootAnim() {
-  const tgt = [...app.children].filter(el => el.getBoundingClientRect().height > 0).slice(0, 6);
-  if (!tgt.length) return;
-  app.classList.remove('pgenter'); clearTimeout(route._t);
-  const cur = document.createElement('div'); cur.id = 'bootcur'; cur.setAttribute('aria-hidden', 'true');
-  cur.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5.5 3.2 19.8 10l-6.4 1.5-1.5 6.4z"/></svg>';
-  document.body.appendChild(cur);
-  app.classList.add('booting');
-  let skipped = false;
-  const skip = () => { skipped = true; };
-  const onClick = () => skip();
-  addEventListener('keydown', skip); document.addEventListener('click', onClick);
-  const put = (x, y, s) => cur.style.transform = `translate(${x - 4}px, ${y - 2}px) scale(${s || 1})`;
-  const step = async ms => { if (skipped) throw 'skip'; await sleep(ms); };
-  try {
-    put(innerWidth / 2, innerHeight / 2);
-    await step(60);
-    for (const el of tgt) {
-      const r = el.getBoundingClientRect();
-      const x = r.left + Math.min(r.width / 2, 260), y = r.top + Math.min(r.height / 2, 80);
-      put(x, y); await step(260);
-      put(x, y, .8); await step(80);
-      el.classList.add('booton');
-      put(x, y, 1); await step(90);
-    }
-    // kursor mengetik kata: sempat typo, dihapus, lalu diperbaiki
-    const toast = document.createElement('div'); toast.id = 'boottoast'; toast.setAttribute('aria-hidden', 'true');
-    toast.innerHTML = '<span id="boottxt"></span><i class="bootcaret"></i>';
-    document.body.appendChild(toast);
-    put(innerWidth / 2, innerHeight - 40);
-    const t = document.getElementById('boottxt');
-    const typo = String(u('bootTypo')), word = String(u('bootWord'));
-    for (const ch of [...typo]) { t.textContent += ch; await step(50); }
-    await step(360);
-    let n = 0; while (n < typo.length && n < word.length && typo[n] === word[n]) n++;
-    while (t.textContent.length > n) { t.textContent = t.textContent.slice(0, -1); await step(45); }
-    for (const ch of [...word.slice(n)]) { t.textContent += ch; await step(50); }
-    await step(160);
-    t.textContent = word + ' ✓ ' + String(u('bootDone'));
-    await step(300);
-    toast.style.opacity = 0;
-  } catch (e) { }
-  removeEventListener('keydown', skip); document.removeEventListener('click', onClick);
-  cur.style.opacity = 0;
-  await sleep(260);
-  app.classList.remove('booting'); tgt.forEach(e => e.classList.add('booton'));
-  cur.remove(); document.getElementById('boottoast')?.remove();
-}
-function bootOnce() { if (__booted) return; __booted = true; bootAnim(); }
+addEventListener('hashchange', route); route();
 // prefetch: arahkan kursor ke kartu bahasa → muat datanya lebih awal
 document.addEventListener('mouseover', e => {
   const a = e.target.closest && e.target.closest('a[href^="#/l/"]');
