@@ -64,5 +64,8 @@ Object.assign(UI,{
  kurang:P('Kurang tepat | Not quite | 少し違います'),
  soalDari:(a,b)=>[`Soal ${a} dari ${b}`,`Question ${a} of ${b}`,`${b}問中${a}問目の問題`],
  siapLatihan:P('Siap latihan? | Ready to practice? | 練習の準備はできましたか?'),
- siapText:P('Kerjakan kuis di bawah ini. Jawaban salah langsung ditandai dan jawaban yang benar ditampilkan hijau beserta pembahasannya. | Take the quiz below. Wrong answers are marked right away and the correct answer is shown in green with its explanation. | 下のクイズに挑戦してください。間違えたらすぐに印が付き、正解は解説とともに緑で表示されます。')
+ siapText:P('Kerjakan kuis di bawah ini. Jawaban salah langsung ditandai dan jawaban yang benar ditampilkan hijau beserta pembahasannya. | Take the quiz below. Wrong answers are marked right away and the correct answer is shown in green with its explanation. | 下のクイズに挑戦してください。間違えたらすぐに印が付き、正解は解説とともに緑で表示されます。'),
+ thLight:P('Terang | Light | ライト'),
+ thDark:P('Gelap | Dark | ダーク'),
+ thAuto:P('Sistem | System | 自動')
 });

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var p=localStorage.getItem('kc_theme')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.theme=d?'dark':'light';r.dataset.themepref=p;}catch(e){}})();</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +18,7 @@
   <div class="tools">
     <span class="chip" id="chip"></span>
     <nav class="seg" id="seg" aria-label="Language"><button data-l="id">ID</button><button data-l="en">EN</button><button data-l="jp">JP</button></nav>
+    <nav class="seg seg-th" aria-label="Theme"><button data-th="light" data-k="thLight" aria-label="Light theme"></button><button data-th="dark" data-k="thDark" aria-label="Dark theme"></button><button data-th="system" data-k="thAuto" aria-label="System theme"></button></nav>
     <button class="chip" id="sync" data-k="sync"></button>
   </div>
 </header>
