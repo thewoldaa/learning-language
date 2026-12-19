@@ -33,10 +33,26 @@ const LANGICON={js:'M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2
 const langIcon = l => '<svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (LANGICON[l.id] || '') + '"/></svg>';
 const get = id => LANGS.find(x => x.id == id);
 const lessonsOf = l => (l.units || []).flatMap(un => (un.ls || []).map(x => ({ ...x, __unit: un })));
+const langOfLesson = id => { const m = /^([a-z]+)-u\d+-l\d+$/.exec(String(id || '')); return m ? m[1] : null; };
+const LANGLOAD = {};
+function loadLang(id) {
+  if (!id || !LANGMETA.some(x => x.id === id)) return Promise.resolve(null);
+  if (get(id)) return Promise.resolve(get(id));
+  if (LANGLOAD[id]) return LANGLOAD[id];
+  LANGLOAD[id] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'data/' + id + '.js'; s.async = true;
+    s.onload = () => { const l = get(id); l ? res(l) : rej(new Error('data ' + id + ' kosong')); };
+    s.onerror = () => { LANGLOAD[id] = null; rej(new Error('gagal memuat data ' + id)); };
+    document.head.appendChild(s);
+  });
+  return LANGLOAD[id];
+}
 function findLesson(id) {
   for (const l of LANGS) { const f = lessonsOf(l).find(x => x.id === id); if (f) return { lesson: f, lang: l }; }
   return null;
 }
+const doneCountMeta = m => Object.keys(S.done).filter(k => k.startsWith(m.id + '-')).length;
 const FLAME = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-1.545 3.75 3.75 0 013.255 1.717z"/></svg>';
 const chip = () => $('#chip').innerHTML = FLAME + '<span>' + esc(u('days', alive() ? S.streak : 0)) + '</span>';
 const optOf = e => e[LEN[e[0]]] || {};
@@ -59,9 +75,9 @@ function statics() {
 }
 
 function home() {
-  const totalLessons = LANGS.reduce((a, l) => a + lessonsOf(l).length, 0);
-  const totalQ = LANGS.reduce((a, l) => a + lessonsOf(l).reduce((s, x) => s + (x.e ? x.e.length : 0), 0), 0);
-  const totalCards = LANGS.reduce((a, l) => a + lessonsOf(l).reduce((s, x) => s + (x.k ? x.k.length : 0), 0), 0);
+  const totalLessons = LANGMETA.reduce((a, m) => a + m.lc, 0);
+  const totalQ = LANGMETA.reduce((a, m) => a + m.q, 0);
+  const totalCards = LANGMETA.reduce((a, m) => a + m.k, 0);
   const anyDone = Object.keys(S.done).length > 0;
   app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
   <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}</div></section>
@@ -71,7 +87,7 @@ function home() {
     <div class="statcard"><span>${u('done')}</span><b>${Object.keys(S.done).length}/${totalLessons}</b><em>${totalQ} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'}</em></div>
     <div class="statcard"><span>${u('cardsH')}</span><b>${totalCards}</b><em>${LI == 0 ? 'kartu hafalan' : LI == 1 ? 'flashcards' : 'カード'}</em></div>
   </aside>
-  <h2 class="h2">${u('pick')}</h2><ul class="langs">${LANGS.map((l, j) => `<li style="--i:${j}"><a href="#/l/${l.id}"><i class="licbox" title="${l.n}" aria-label="${l.n}">${langIcon(l)}</i><div><b>${l.n}</b><span>${T(l.d)}</span></div><em>${doneCount(l)}/${lessonsOf(l).length}</em></a></li>`).join('')}</ul>`;
+  <h2 class="h2">${u('pick')}</h2><ul class="langs">${LANGMETA.map((m, j) => `<li style="--i:${j}"><a href="#/l/${m.id}"><i class="licbox" title="${m.n}" aria-label="${m.n}">${langIcon(m)}</i><div><b>${m.n}</b><span>${T(m.d)}</span></div><em>${doneCountMeta(m)}/${m.lc}</em></a></li>`).join('')}</ul>`;
 }
 
 function langPage(id) {
@@ -393,7 +409,9 @@ function cardsPage(param) {
   draw();
 }
 
-function route() {
+let routeSeq = 0;
+async function route() {
+  const seq = ++routeSeq;
   if (fcKeyHandler) { removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
   const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean); // ['l','js'] dst
   statics(); chip();
@@ -403,6 +421,20 @@ function route() {
     const [r, a, b] = parts;
     if (r === 't' && b !== undefined) { location.hash = a ? `#/l/${a}` : '#/'; return; } // rute lama numerik
     if (r === 'p' && b !== undefined) { location.hash = a ? `#/l/${a}` : '#/'; return; }
+    // muat data bahasa yang dibutuhkan (lazy, hanya saat rute membutuhkannya)
+    let need = null;
+    if (r === 'l') need = a;
+    else if (r === 't' || r === 'p') need = langOfLesson(a);
+    else if (r === 'f') need = LANGMETA.some(m => m.id === a) ? a : langOfLesson(a);
+    else if (r === 'r') need = a || null; // null = semua bahasa yang sudah punya progres
+    let needs = [];
+    if (need) needs = [need];
+    else if (r === 'r') needs = [...new Set(Object.keys(S.done).map(langOfLesson).filter(Boolean))];
+    if (needs.length && needs.some(id => !get(id))) {
+      app.innerHTML = `<p class="hint" style="text-align:left">${u('loading')}</p>`;
+      await Promise.all(needs.map(id => loadLang(id).catch(() => null)));
+      if (seq !== routeSeq) return;
+    }
     scrollTo(0, 0);
     if (r === 'l') return langPage(a);
     if (r === 't') return lessonPage(a);
@@ -427,3 +459,8 @@ $('#imp').onclick = () => {
   } catch (e) { $('#msg').textContent = u('bad'); }
 };
 addEventListener('hashchange', route); route();
+// prefetch: arahkan kursor ke kartu bahasa → muat datanya lebih awal
+document.addEventListener('mouseover', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#/l/"]');
+  if (a) loadLang(a.getAttribute('href').slice(4)).catch(() => {});
+}, { passive: true });

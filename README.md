@@ -35,16 +35,25 @@ penambahan pelajaran tinggal mengisi unit berikutnya.
 ## Struktur
 
 ```
-index.html          memuat semua data/*.js lalu app.js
+index.html          hanya memuat data/core.js lalu app.js (data bahasa dimuat on-demand)
 style.css           tampilan + komponen soal baru
 app.js              mesin latihan v2 (11 jenis soal, migrasi, campuran)
-data/core.js        P(), UI 3 bahasa, LANGS=[]
+data/core.js        P(), UI 3 bahasa, LANGS=[], LANGMETA (ringkasan untuk beranda)
 data/<id>.js        satu file per bahasa: units[].ls[] berisi pelajaran
 tools/validate.js   pemeriksa struktur & konten
 tools/check-out.js  menjalankan soal `out` di runtime asli dan membandingkan
 docs/decisions.md   keputusan & status
 learning-language-expansion-spec.md   spek pembuatan
 ```
+
+## Ringan
+
+- Beranda tidak memuat data pelajaran sama sekali — hanya `data/core.js` (UI +
+  `LANGMETA`: nama, deskripsi, jumlah pelajaran/soal/kartu per bahasa) + `app.js`.
+- `data/<id>.js` dimuat lewat `<script>` dinamis saat rute yang butuh bahasa itu
+  dibuka (`#/l/<id>`, `#/t/<id>`, `#/p/<id>`, `#/f/<id>`), lalu di-cache di
+  memori. Hover kartu bahasa memicu prefetch.
+- File data dipadatkan (JSON satu baris): total data 490 KB → 242 KB.
 
 ## Hosting di GitHub Pages (sudah aktif)
 
