@@ -69,7 +69,6 @@ Object.assign(UI,{
  hasil:P('Hasil | Results | 結果'),
  persen:P('persen | percent | 正答率'),
  ulangi:P('Ulangi | Try again | もう一度'),
- bootSub:P('Memuat halaman… | Loading the page… | ページを読み込み中…'),
  bootDone:P('siap | ready | 準備完了'),
  bootWord:P('belajar | learn | まなぶ'),
  bootTypo:P('belaajr | lern | まななぶ'),

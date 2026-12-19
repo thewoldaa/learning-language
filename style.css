@@ -223,16 +223,12 @@ html[lang=ja] h1,html[lang=ja] .qa h2,html[lang=ja] .fc p{letter-spacing:0;line-
 .scoreside{flex:1;min-width:12rem}
 .scoreside h1{font-size:clamp(1.8rem,5vw,2.6rem)}
 .fin .lead.perfect{color:var(--grn);font-weight:700}
-/* ---- animasi boot (kursor mengetik) ---- */
-#boot{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg);opacity:1;transition:opacity .4s ease}
-#boot.out{opacity:0;pointer-events:none}
-.bootin{text-align:center;padding:1.5rem;position:relative}
-.bootmock{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:min(70vw,22rem);margin:0 auto 1.6rem}
-.bm{display:block;height:2.2rem;border-radius:.7rem;border:1px dashed var(--ln2);background:transparent;transition:background .25s,border-color .25s,transform .25s}
-.bm.on{background:var(--act);border:1px solid var(--tilebd);transform:scale(1.03)}
-.bootcur{position:absolute;left:0;top:0;width:1.4rem;height:1.4rem;fill:var(--tx);stroke:var(--bg);stroke-width:1.4;pointer-events:none;transition:transform .22s ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.bootline{font:700 clamp(1.6rem,5vw,2.4rem)/1.2 "Geist Mono",ui-monospace,monospace;letter-spacing:-.02em;min-height:1.3em}
+/* ---- animasi boot: kursor mengklik bagian halaman satu per satu ---- */
+#app.booting > *{opacity:0;pointer-events:none}
+#app.booting > .booton{opacity:1;transition:opacity .3s ease}
+#bootcur{position:fixed;left:0;top:0;z-index:99;width:1.5rem;height:1.5rem;pointer-events:none;transition:transform .26s cubic-bezier(.22,.8,.32,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+#bootcur svg{display:block;width:100%;height:100%;fill:var(--tx);stroke:var(--bg);stroke-width:1.4}
+#boottoast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:99;padding:.5rem .9rem;border:1px solid var(--ln2);border-radius:.9rem;background:var(--card);box-shadow:var(--sh);font:700 1.1rem "Geist Mono",ui-monospace,monospace;transition:opacity .3s;pointer-events:none}
 .bootcaret{display:inline-block;width:.55em;height:1em;margin-left:.08em;vertical-align:-.12em;background:var(--ac);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.bootsub{margin-top:.9rem;color:var(--mu);font-size:.95rem;letter-spacing:.02em}
 #snd svg{animation:none}

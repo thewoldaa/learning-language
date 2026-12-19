@@ -45,8 +45,9 @@ and "Teleport" progress transfer (copy code → paste on another device).
 - **3 languages** — every piece of prose is written `P('id | en | jp')`.
 - **11 question types** — with immediate right/wrong feedback, explanation,
   sound effects, and a score screen with a percentage ring.
-- **Boot animation** — a fake cursor "builds" the page, types a word with a typo,
-  deletes it, and fixes it.
+- **Boot animation** — on every load/reload a cursor flies over the page and
+  clicks each section into view, then types a word with a typo, deletes it, and
+  fixes it. Click anywhere to skip.
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).
 - **Progress** — saved in `localStorage` (`kalcode`, v2 format; old format is
