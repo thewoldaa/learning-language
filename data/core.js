@@ -54,5 +54,15 @@ Object.assign(UI,{
  prog:(a,b)=>[`${a} dari ${b} pelajaran`,`${a} of ${b} lessons`,`${b}レッスン中${a}完了`],
  first:(a,b)=>[`${a} dari ${b} benar pada percobaan pertama`,`${a} of ${b} correct on the first try`,`${b}問中${a}問が一発正解`],
  pairBad:P('Pasangan belum tepat. | That pair does not match. | その組み合わせは違います。'),
- pairsOk:P('Semua pasangan benar. | All pairs matched. | すべて正しく組み合わせました。')
+ pairsOk:P('Semua pasangan benar. | All pairs matched. | すべて正しく組み合わせました。'),
+ matConcept:P('Konsep utama | Main concept | メインコンセプト'),
+ matExample:P('Contoh kode | Code examples | コード例'),
+ matKey:P('Poin yang perlu diingat | Key points to remember | 覚えておくポイント'),
+ matQuiz:P('Kuis pemahaman | Practice quiz | 理解度クイズ'),
+ pembahasan:P('Pembahasan: | Explanation: | 解説:'),
+ benar:P('Benar | Correct | 正解'),
+ kurang:P('Kurang tepat | Not quite | 少し違います'),
+ soalDari:(a,b)=>[`Soal ${a} dari ${b}`,`Question ${a} of ${b}`,`${b}問中${a}問目の問題`],
+ siapLatihan:P('Siap latihan? | Ready to practice? | 練習の準備はできましたか?'),
+ siapText:P('Kerjakan kuis di bawah ini. Jawaban salah langsung ditandai dan jawaban yang benar ditampilkan hijau beserta pembahasannya. | Take the quiz below. Wrong answers are marked right away and the correct answer is shown in green with its explanation. | 下のクイズに挑戦してください。間違えたらすぐに印が付き、正解は解説とともに緑で表示されます。')
 });

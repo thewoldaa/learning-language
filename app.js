@@ -49,35 +49,47 @@ function home() {
   const totalQ = LANGS.reduce((a, l) => a + lessonsOf(l).reduce((s, x) => s + (x.e ? x.e.length : 0), 0), 0);
   const totalCards = LANGS.reduce((a, l) => a + lessonsOf(l).reduce((s, x) => s + (x.k ? x.k.length : 0), 0), 0);
   const anyDone = Object.keys(S.done).length > 0;
-  app.innerHTML = `<section class="hero"><div><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
-  <p class="lead" style="margin-top:.6rem">${esc(u('prog', Object.keys(S.done).length, totalLessons))} · ${totalQ} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'} · ${totalCards} ${LI == 0 ? 'kartu' : LI == 1 ? 'cards' : 'カード'}</p>
-  ${anyDone ? `<div style="margin-top:1.2rem"><a class="btn" href="#/r">${u('mix')}</a> <a class="ghost-btn" href="#/r">${u('mixD') ? '' : ''}${u('mix')}</a></div>` : `<p class="hint" style="text-align:left;margin-top:1rem">${u('mixNone')}</p>`}
-  </div>
-  <aside class="stats"><div><b>${alive() ? S.streak : 0}</b><span>${u('streak')}</span></div><div><b>${S.xp}</b><span>XP</span></div><div><b>${Object.keys(S.done).length}</b><span>${u('done')}</span></div></aside></section>
+  app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
+  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}</div></section>
+  <aside class="statgrid">
+    <div class="statcard"><span>${u('streak')}</span><b class="orn">${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
+    <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
+    <div class="statcard"><span>${u('done')}</span><b>${Object.keys(S.done).length}/${totalLessons}</b><em>${totalQ} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'}</em></div>
+    <div class="statcard"><span>${u('cardsH')}</span><b>${totalCards}</b><em>${LI == 0 ? 'kartu hafalan' : LI == 1 ? 'flashcards' : 'カード'}</em></div>
+  </aside>
   <h2 class="h2">${u('pick')}</h2><ul class="langs">${LANGS.map((l, j) => `<li style="--i:${j}"><a href="#/l/${l.id}"><i>${l.m}</i><div><b>${l.n}</b><span>${T(l.d)}</span></div><em>${doneCount(l)}/${lessonsOf(l).length}</em></a></li>`).join('')}</ul>`;
 }
 
 function langPage(id) {
   const l = get(id); if (!l) return home();
   const ls = lessonsOf(l), dc = doneCount(l), hasDone = dc > 0;
-  app.innerHTML = `<a class="back" href="#/">${u('all')}</a><header class="lh"><i>${l.m}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p><p class="lead" style="margin-top:.4rem">${u('prog', dc, ls.length)}</p></div></header>
-  <div style="margin-top:1rem">${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hint" style="display:inline-block;text-align:left">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a></div>
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${l.n}</b></nav>
+  <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
+  <header class="lh"><i>${l.m}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p></div></header>
+  <div class="herocta">${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a></div>
   ${(l.units || []).map(un => {
     const uDone = un.ls.filter(x => S.done[x.id]).length;
-    return `<section class="unit"><h3><span>${u('unit', un.id.replace('u', ''))} — ${T(un.t)}</span><span>${uDone}/${un.ls.length}</span></h3><ol class="rows">${un.ls.map((x, i) => `<li><a href="#/t/${x.id}"><span class="no">${i + 1}</span><b>${T(x.t)}</b><span class="lvl">Lv ${x.lvl || 1}</span><em>${S.done[x.id] ? u('fin') : u('start')}</em></a></li>`).join('')}</ol></section>`;
+    return `<section class="unit card"><h3><span>${u('unit', un.id.replace('u', ''))} — ${T(un.t)}</span><span class="unitcount">${uDone}/${un.ls.length}</span></h3><ol class="rows">${un.ls.map((x, i) => `<li><a href="#/t/${x.id}"><span class="no">${i + 1}</span><b>${T(x.t)}</b><span class="lvl">Lv ${x.lvl || 1}</span><em class="${S.done[x.id] ? 'st-done' : 'st-new'}">${S.done[x.id] ? u('fin') : u('start')}</em></a></li>`).join('')}</ol></section>`;
   }).join('')}
-  <h2 class="h2">${u('src')}</h2><ul class="src">${(l.doc || []).map(d => `<li><a href="${esc(d[1])}" target="_blank" rel="noopener">${esc(d[0])}</a></li>`).join('')}</ul>`;
+  <h2 class="h2">${u('src')}</h2><ul class="src card">${(l.doc || []).map(d => `<li><a href="${esc(d[1])}" target="_blank" rel="noopener">${esc(d[0])}</a></li>`).join('')}</ul>`;
 }
 
 function lessonPage(id) {
   const f = findLesson(id); if (!f) return home();
   const { lesson: x, lang: l } = f;
-  const blocks = typeof x.c === 'string' ? `<h2 class="h2">${u('ex')}</h2>${code(x.c)}`
-    : `<h2 class="h2">${u('ex')}</h2>` + (x.c || []).map(b => `<p class="eyebrow" style="margin-top:1.2rem">${esc(T(b.t))}</p>${code(b.code)}`).join('');
-  app.innerHTML = `<a class="back" href="#/l/${l.id}">${l.n}</a><article class="doc"><p class="eyebrow">${u('les')} · Lv ${x.lvl || 1}</p><h1>${T(x.t)}</h1><p class="lead">${esc(T(x.x))}</p>${blocks}
-  <h2 class="h2">${u('quick')}</h2><dl>${(x.k || []).map(k => `<dt>${esc(T(k[0]))}</dt><dd>${esc(T(k[1]))}</dd>`).join('')}</dl>
-  <h2 class="h2">${u('sources')}</h2><ul class="src">${(x.src || []).map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>
-  <div style="margin-top:2rem"><a class="btn" href="#/p/${x.id}">${u('begin')}</a> <a class="ghost-btn" href="#/f/${x.id}">${u('cardsH')}</a></div></article>`;
+  const blocks = typeof x.c === 'string' ? code(x.c)
+    : (x.c || []).map(b => `<p class="subhead">${esc(T(b.t))}</p>${code(b.code)}`).join('');
+  const unitNo = (x.id.match(/-u(\d+)-/) || [])[1] || '';
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${T(x.t)}</b></nav>
+  <div class="pills"><span class="pill">${l.n} · ${u('unit', unitNo)}</span><span class="pill soft">Lv ${x.lvl || 1}</span><span class="pill ${S.done[x.id] ? 'pill-ok' : 'soft'}">${S.done[x.id] ? u('fin') : u('start')}</span></div>
+  <article class="doc">
+  <h1>${T(x.t)}</h1>
+  <section class="mcard"><h2><span class="mnum">1</span>${u('matConcept')}</h2><p class="material">${esc(T(x.x))}</p></section>
+  <section class="mcard"><h2><span class="mnum">2</span>${u('matExample')}</h2>${blocks}</section>
+  <section class="mcard"><h2><span class="mnum">3</span>${u('matKey')}</h2><dl class="keypoints">${(x.k || []).map(k => `<div><dt>${esc(T(k[0]))}</dt><dd>${esc(T(k[1]))}</dd></div>`).join('')}</dl></section>
+  <section class="mcard"><h2><span class="mnum">4</span>${u('sources')}</h2><ul class="src">${(x.src || []).map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>
+  <section class="ready card-cta"><div><h2>${u('siapLatihan')}</h2><p>${u('siapText')}</p><p class="ready-meta">${(x.e || []).length} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'} · ${(x.k || []).length} ${u('cardsH')}</p></div><div class="readybtns"><a class="btn" href="#/p/${x.id}">${u('begin')}</a><a class="ghost-btn" href="#/f/${x.id}">${u('cardsH')}</a></div></section>
+  </article>`;
 }
 
 function correctDisplay(e) {
@@ -158,18 +170,19 @@ function runPractice(items, mode, meta) {
     let b = tip ? `<p class="hint" style="text-align:left;margin:.2rem 0 1rem">${u(tip)}</p>` : '';
     if (e[0] === 'c' || e[0] === 'tf') {
       const opts = e[0] === 'c' ? e[2].map((o, j) => ({ t: T(o), j })) : [{ t: u('tTrue'), j: 1 }, { t: u('tFalse'), j: 0 }];
-      b += `<div class="${e[0] === 'tf' ? 'tf opts' : 'opts'}">${opts.map(o => {
+      b += `<div class="${e[0] === 'tf' ? 'tf opts' : 'opts'}">${opts.map((o, oi) => {
         const on = e[0] === 'c' ? sel === o.j : tfSel === o.j;
         let cls = 'opt' + (on ? ' on' : '');
         if (done) { const cor = e[0] === 'c' ? o.j === e[3] : o.j === (e[2] ? 1 : 0); if (cor) cls += ' good'; else if (on) cls += ' bad'; }
-        return `<button class="${cls}" data-j="${o.j}">${esc(o.t)}</button>`;
+        const badge = e[0] === 'tf' ? (o.j === 1 ? '✓' : '✕') : 'ABCD'[oi];
+        return `<button class="${cls}" data-j="${o.j}"><span class="lb">${badge}</span><span>${esc(o.t)}</span></button>`;
       }).join('')}</div>`;
     }
     if (e[0] === 'ms') {
       b += `<div class="opts">${e[2].map((o, j) => {
         let cls = 'opt' + (msSel.has(j) ? ' on' : '');
         if (done) { if (e[3].includes(j)) cls += ' good'; else if (msSel.has(j)) cls += ' bad'; }
-        return `<button class="${cls}" data-j="${j}">${esc(T(o))}</button>`;
+        return `<button class="${cls}" data-j="${j}"><span class="lb">${'ABCDE'[j]}</span><span>${esc(T(o))}</span></button>`;
       }).join('')}</div>`;
     }
     if (e[0] === 'o' || e[0] === 'p') {
@@ -194,7 +207,7 @@ function runPractice(items, mode, meta) {
       }).join('')}</div>`;
     }
     if (e[0] === 'm') {
-      b += `<div class="match"><div>${e[2].map((p, i) => `<button class="opt${mLeft === i ? ' on' : ''}${mMatched.has(i) ? ' done' : ''}${mBad && mBad[0] === i ? ' bad' : ''}" data-l="${i}">${esc(T(p[0]))}</button>`).join('')}</div><div>${mRightOrder.map(j => `<button class="opt${mRightOrder.indexOf(j) === (mBad ? mBad[1] : -1) && mBad ? ' bad' : ''}${mMatched.has(j) ? ' done' : ''}" data-r2="${j}">${esc(T(e[2][j][1]))}</button>`).join('')}</div></div>${mBad ? `<p class="hint" style="text-align:left;color:var(--er)">${u('pairBad')}</p>` : ''}${done && right ? `<p class="hint" style="text-align:left;color:var(--ac)">${u('pairsOk')}</p>` : ''}`;
+      b += `<div class="match"><div>${e[2].map((p, i) => `<button class="opt${mLeft === i ? ' on' : ''}${mMatched.has(i) ? ' done' : ''}${done && mMatched.has(i) ? ' good' : ''}${mBad && mBad[0] === i ? ' bad' : ''}" data-l="${i}">${esc(T(p[0]))}</button>`).join('')}</div><div>${mRightOrder.map(j => `<button class="opt${mRightOrder.indexOf(j) === (mBad ? mBad[1] : -1) && mBad ? ' bad' : ''}${mMatched.has(j) ? ' done' : ''}${done && mMatched.has(j) ? ' good' : ''}" data-r2="${j}">${esc(T(e[2][j][1]))}</button>`).join('')}</div></div>${mBad ? `<p class="hint" style="text-align:left;color:var(--er)">${u('pairBad')}</p>` : ''}${done && right ? `<p class="hint" style="text-align:left;color:var(--grn)">${u('pairsOk')}</p>` : ''}`;
     }
     const opt = optOf(e);
     if (opt.hint && !done) b += hintShown ? `<p class="hinttext">${esc(T(opt.hint))}</p>` : `<button class="hintbtn" id="hintb">${u('hint')}</button>`;
@@ -206,15 +219,19 @@ function runPractice(items, mode, meta) {
     cur = queue[pos]; const e = cur.e;
     const progUniq = mode === 'lesson' ? correctUnique.size : pos;
     const frac = mode === 'lesson' ? (totalUnique ? progUniq / totalUnique : 0) : (queue.length ? pos / queue.length : 0);
-    let msg = '';
+    let msg = '', whyPanel = '';
     if (done) {
-      msg = `${right ? u('ok') : u('no')}${esc(T(e[LEN[e[0]] - 1]))}`;
-      if (!right) msg += ` ${u('ans')}<code>${esc(correctDisplay(e))}</code>`;
+      msg = `${right ? u('ok') : u('no')}`;
       if (showRetryOnce && !right && mode === 'lesson') msg += ` ${u('retry')}`;
+      const choiceType = ['c', 'tf', 'ms', 'm'].includes(e[0]);
+      whyPanel = `<div class="why ${right ? 'good' : 'bad'}" aria-live="polite"><p><b>${u('pembahasan')}</b> ${esc(T(e[LEN[e[0]] - 1]))}</p>${(!right && !choiceType) ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}${(!right && choiceType && e[0] === 'm') ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}</div>`;
     }
     const backHref = mode === 'lesson' ? `#/t/${meta.lessonId}` : (meta.langId ? `#/l/${meta.langId}` : `#/`);
+    const qNo = mode === 'lesson' ? new Set(queue.slice(0, pos + 1).map(i => i.qid)).size : pos + 1;
+    const qTotal = mode === 'lesson' ? totalUnique : queue.length;
+    const statusTxt = done ? `<span class="qstatus ${right ? 'ok' : 'bad'}">${right ? u('benar') : u('kurang')}</span>` : '';
     app.innerHTML = `<div class="pbar"><a href="${backHref}">${u('exit')}</a><div class="track"><div style="transform:scaleX(${frac})"></div></div></div>
-    <section class="qa"><h2>${esc(T(e[1]))}</h2>${body(e)}</section>
+    <section class="qa qcard"><div class="qhead"><span class="pill soft">${u('soalDari', Math.min(qNo, qTotal), qTotal)}</span>${statusTxt}</div><h2>${esc(T(e[1]))}</h2>${body(e)}${whyPanel}</section>
     <footer class="bar ${done ? (right ? 'good' : 'bad') : ''}" aria-live="polite"><div>${msg}</div><button class="btn" id="go">${done ? u('next') : u('check')}</button></footer>`;
 
     app.querySelectorAll('[data-j]').forEach(x => x.onclick = () => { if (done) return; const j = +x.dataset.j; if (e[0] === 'c') sel = j; else if (e[0] === 'tf') tfSel = j === 1; else if (e[0] === 'ms') msSel.has(j) ? msSel.delete(j) : msSel.add(j); draw(); });
