@@ -74,6 +74,7 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
 
 ```
 index.html          loads only data/core.js then app.js (language data on demand)
+favicon.ico         site icon (16x16, 32x32, 48x48 PNG-in-ICO)
 style.css           layout + question components
 app.js              practice engine v2 (11 question types, migration, mixed)
 data/core.js        P(), UI in 3 languages, LANGS=[], LANGMETA (home summary)
