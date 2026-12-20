@@ -101,6 +101,20 @@ for(const l of L){
   }
 }
 if(EMO.test(JSON.stringify(L)))err('global','ditemukan emoji; dilarang');
+// kamus perintah (l.g) dan "Dasar banget" (l.b): teks 3 bahasa, contoh tidak kosong
+for(const l of L){
+  if(l.g!==undefined){
+    if(!Array.isArray(l.g)||l.g.length<10)err(l.id,'kamus perintah minimal 10 entri');
+    else l.g.forEach((g,i)=>{if(!g||typeof g.t!=='string'||!g.t.trim())err(l.id,`kamus ${i}: istilah kosong`);need(l.id+'/g'+i,g.d,'arti kamus');if(typeof g.x!=='string'||!g.x.trim())err(l.id,`kamus ${i}: contoh kosong`)});
+  }
+  if(l.b){
+    if(typeof l.b.prog!=='string'||!l.b.prog.trim())err(l.id,'primer: program kosong');
+    if(!Array.isArray(l.b.lines)||l.b.lines.length<4)err(l.id,'primer: minimal 4 baris dijelaskan');
+    else l.b.lines.forEach((p,i)=>{if(!Array.isArray(p)||typeof p[0]!=='string'||!p[0].trim())err(l.id,`primer baris ${i}: potongan kosong`);need(l.id+'/b'+i,p[1],'arti potongan primer')});
+    if(!Array.isArray(l.b.rules)||l.b.rules.length<2)err(l.id,'primer: minimal 2 aturan');else l.b.rules.forEach((r,i)=>need(l.id+'/br'+i,r,'aturan primer'));
+    need(l.id+'/brun',l.b.run,'cara menjalankan primer');
+  }
+}
 
 (async()=>{
   if(process.argv.includes('--links')){

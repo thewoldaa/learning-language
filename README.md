@@ -59,6 +59,11 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
   in-site popup with your Teleport code so progress is never lost.
 - **Click to focus** — clicking a material sentence, key point, or code line
   highlights the matching part of the code example.
+- **Command glossary** — every command, keyword and symbol used in a lesson's
+  code is explained from scratch (what it is for + a usage example); a full
+  searchable glossary per language lives at `#/g/<lang>`, and a "Dasar banget"
+  (absolute basics) primer at `#/b/<lang>` walks through the first program
+  line by line, with the basic rules and how to run it.
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).
@@ -77,6 +82,8 @@ tools/validate.js   structure & content checker
 tools/verify-all.js semantic audit of every question (dupes, keys, hints)
 tools/check-out.js  runs `out` answers in the real runtime and compares
 tools/generate-lessons.js  fills any missing lessons (idempotent)
+tools/glossary.js   per-language command glossary (term, meaning, example)
+tools/primer.js     per-language "Dasar banget" primer (first program, line by line)
 docs/decisions.md   decisions & status
 learning-language-expansion-spec.md   build spec
 ```

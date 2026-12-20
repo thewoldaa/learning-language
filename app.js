@@ -149,7 +149,7 @@ function langPage(id) {
   app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${l.n}</b></nav>
   <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${lv != null ? `<span class="pill">${esc(lvlName(lv))}</span><span class="pill soft">${u('lvlStartAt', startU)}</span>` : ''}${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
   <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p></div></header>
-  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
+  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
   ${(l.units || []).map(un => {
     const uDone = un.ls.filter(x => S.done[x.id]).length;
     const uNo = parseInt(un.id.replace('u', ''), 10);
@@ -163,6 +163,58 @@ function langPage(id) {
 function codeBlockHtml(codeStr, bi) {
   const lines = String(codeStr).split('\n');
   return `<div class="codebox hlbox" data-bi="${bi}"><pre><code>${lines.map((ln, i) => `<span class="cl" data-bi="${bi}" data-li="${i}">${esc(ln) || ' '}</span>`).join('')}</code></pre></div>`;
+}
+// Cocokkan nama perintah di teks kode: kata utuh untuk nama biasa, potongan teks untuk simbol.
+const termHit = (text, t) => {
+  if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(t)) return new RegExp('(^|[^A-Za-z0-9_$])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_$])').test(text);
+  return text.includes(t);
+};
+function glossList(gs) {
+  return `<dl class="glos">${gs.map(g => `<div class="gl"><dt><code>${esc(g.t)}</code></dt><dd><p>${esc(T(g.d))}</p><pre class="gex"><code>${esc(g.x)}</code></pre></dd></div>`).join('')}</dl>`;
+}
+// Perintah yang dipakai di pelajaran ini: cocokkan dengan teks contoh kode pelajaran.
+// Urutkan sesuai kemunculan pertamanya di kode supaya terbaca dari atas ke bawah.
+function lessonGloss(l, x) {
+  const gs = l.g || [];
+  if (!gs.length) return [];
+  const cd = typeof x.c === 'string' ? x.c : (x.c || []).map(b => b.code).join('\n');
+  const t = (x.t || []).join(' ');
+  const hit = gs.filter(g => termHit(cd, g.t) || termHit(t, g.t));
+  const pos = g => { const i = cd.indexOf(g.t); return i < 0 ? 1e6 : i; };
+  return hit.sort((a, b) => pos(a) - pos(b));
+}
+function glossPage(id) {
+  const l = get(id); if (!l) return home();
+  const gs = l.g || [];
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${u('glosTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${u('glosTitle')} · ${l.n}</h1><p class="lead">${u('glosLead')}</p></div></header>
+  <p class="pill soft">${u('glosCount', gs.length)}</p>
+  <input class="in" id="gfilter" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('glosSearch')}" aria-label="${u('glosSearch')}">
+  <div id="gloswrap">${glossList(gs)}</div>
+  <p class="hint" id="gnone" hidden>${u('glosNone')}</p>`;
+  const fi = $('#gfilter');
+  if (fi) fi.oninput = () => {
+    const q = fi.value.trim().toLowerCase();
+    const rows = [...app.querySelectorAll('.gl')];
+    let n = 0;
+    rows.forEach(r => { const on = !q || r.textContent.toLowerCase().includes(q); r.hidden = !on; if (on) n++; });
+    const nn = $('#gnone'); if (nn) nn.hidden = n > 0;
+  };
+}
+// Halaman "Dasar banget": program pertama + arti tiap potongan kode + aturan + cara menjalankan.
+function primerPage(id) {
+  const l = get(id); if (!l) return home();
+  const b = l.b;
+  if (!b) return langPage(id);
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${u('primerTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${u('primerTitle')} · ${l.n}</h1><p class="lead">${u('primerLead')}</p></div></header>
+  <article class="doc">
+  <section class="mcard"><h2><span class="mnum">1</span>${u('primerProg')}</h2>${codeBlockHtml(b.prog, 0)}</section>
+  <section class="mcard"><h2><span class="mnum">2</span>${u('primerLines')}</h2><dl class="glos">${b.lines.map(([code, d]) => `<div class="gl"><dt><code>${esc(code)}</code></dt><dd><p>${esc(T(d))}</p></dd></div>`).join('')}</dl></section>
+  <section class="mcard"><h2><span class="mnum">3</span>${u('primerRules')}</h2><ul class="prrules">${b.rules.map(r => `<li>${esc(T(r))}</li>`).join('')}</ul></section>
+  <section class="mcard"><h2><span class="mnum">4</span>${u('primerRun')}</h2><p>${esc(T(b.run))}</p></section>
+  </article>
+  <p class="glosmore"><a class="ghost-btn" href="#/g/${l.id}">${u('glosOpen')}</a> <a class="ghost-btn" href="#/l/${l.id}">${l.n}</a></p>`;
 }
 function lessonPage(id) {
   const f = findLesson(id); if (!f) return home();
@@ -181,7 +233,8 @@ function lessonPage(id) {
   <section class="mcard"><h2><span class="mnum">1</span>${u('matConcept')}</h2><p class="material">${sents.map((s, i) => `<button type="button" class="msent" data-si="${i}">${esc(s)}</button>`).join(' ')}</p></section>
   <section class="mcard"><h2><span class="mnum">2</span>${u('matExample')}</h2><p class="hint focusbar" id="focusbar">${u('focusHint')}</p>${blocks}</section>
   <section class="mcard"><h2><span class="mnum">3</span>${u('matKey')}</h2><dl class="keypoints">${(x.k || []).map((k, i) => `<div class="kp" data-ki="${i}" role="button" tabindex="0"><dt>${esc(T(k[0]))}</dt><dd>${esc(T(k[1]))}</dd></div>`).join('')}</dl></section>
-  <section class="mcard"><h2><span class="mnum">4</span>${u('sources')}</h2><ul class="src">${(x.src || []).map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>
+  <section class="mcard"><h2><span class="mnum">4</span>${u('glosIn')}</h2><p class="hint" style="text-align:left;margin:.2rem 0 .8rem">${u('glosLead')}</p>${(() => { const lg = lessonGloss(l, x); return lg.length ? glossList(lg) : `<p class="hint">${u('glosEmpty')}</p>`; })()}<p class="glosmore"><a class="ghost-btn" href="#/g/${l.id}">${u('glosOpen')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerOpen')}</a></p></section>
+  <section class="mcard"><h2><span class="mnum">5</span>${u('sources')}</h2><ul class="src">${(x.src || []).map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>
   <section class="ready card-cta"><div><h2>${u('siapLatihan')}</h2><p>${u('siapText')}</p><p class="ready-meta">${(x.e || []).length} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'} · ${(x.k || []).length} ${u('cardsH')}</p></div><div class="readybtns"><a class="btn" href="#/p/${x.id}">${u('begin')}</a><a class="ghost-btn" href="#/f/${x.id}">${u('cardsH')}</a></div></section>
   </article>`;
   // Klik materi / poin kunci / baris kode → perjelas bagian kode yang dibahas.
@@ -734,6 +787,7 @@ async function route() {
     // muat data bahasa yang dibutuhkan (lazy, hanya saat rute membutuhkannya)
     let need = null;
     if (r === 'l') need = a;
+    else if (r === 'g' || r === 'b') need = a;
     else if (r === 't' || r === 'p') need = langOfLesson(a);
     else if (r === 'f') need = LANGMETA.some(m => m.id === a) ? a : langOfLesson(a);
     else if (r === 'r') need = a || null; // null = semua bahasa yang sudah punya progres
@@ -754,6 +808,8 @@ async function route() {
       return res;
     }
     if (r === 't') return lessonPage(a);
+    if (r === 'g') return glossPage(a);
+    if (r === 'b') return primerPage(a);
     if (r === 'p') return lessonPractice(a);
     if (r === 'f') return cardsPage(a);
     if (r === 'r') return mixedPage(a || null);

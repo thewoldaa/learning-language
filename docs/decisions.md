@@ -83,3 +83,25 @@
   memakai `tipW`), `opt.hint` ada di 543 soal (3 bahasa, tidak membocorkan
   jawaban), tombol Petunjuk muncul sesuai `opt.hint`.
 
+## Materi lebih dasar: kamus perintah + "Dasar banget"
+
+- `tools/glossary.js`: kamus perintah per bahasa (12 bahasa, 502 entri:
+  `{t: istilah, d: P(...) arti, x: contoh kode}`), dihitung otomatis di
+  `data/<id>.js` → `lang.g`. Halaman pelajaran menampilkan bagian "Kamus
+  perintah di pelajaran ini" (kecocokan istilah ↔ teks contoh kode, urut
+  kemunculan); halaman `#/g/<lang>` menampilkan semua entri + pencarian.
+  Kata kunci, operator, tipe, fungsi pustaka dijelaskan dari nol: buat apa,
+  dan contoh pemakaiannya (mis. `int`, `std::cout`, `using namespace std`,
+  `#include`, `::`, `cout <<`).
+- `tools/primer.js`: "Dasar banget" per bahasa → `lang.b`:
+  `{prog, lines: [[potongan, P(...)], ...], rules: [P(...)], run: P(...)}`.
+  Halaman `#/b/<lang>`: program pertama, arti tiap potongan kode satu per
+  satu, aturan dasar (huruf besar-kecil, komentar, titik koma), dan cara
+  menjalankan (`g++ x.cpp -o x`, `node x.js`, ...). Tautan ada di halaman
+  bahasa + bagian kamus pelajaran.
+- Validator: `l.g` minimal 10 entri (istilah + arti 3 bahasa + contoh),
+  `l.b` (program, ≥4 baris, ≥2 aturan, cara menjalankan) ikut divalidasi.
+- Audit browser: semua 288 pelajaran tetap bersih (msent≥2, hlbox≥1, kp=6,
+  src≥2, gl≥2) dan kamus tidak menambah `.cl`; `#/g` dan `#/b` dicek untuk
+  12 bahasa (tanpa masalah).
+

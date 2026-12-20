@@ -2,6 +2,8 @@
 // Pakai: node tools/generate-lessons.js   (idempoten: pelajaran yang sudah ada dipertahankan apa adanya)
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '..');
+const GLOSS = require('./glossary.js');
+const PRIMER = require('./primer.js');
 const ctx = vm.createContext({ console });
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'data/core.js'), 'utf8'), ctx);
 for (const f of ['js', 'ts', 'rs', 'cpp', 'cs', 'go', 'py', 'java', 'kt', 'php', 'swift', 'dart'])
@@ -1257,6 +1259,8 @@ for (const lang of LANGS) {
   const totalQ = lang.units.reduce((a, u) => a + u.ls.reduce((b, x) => b + (x.e || []).length, 0), 0);
   const totalK = lang.units.reduce((a, u) => a + u.ls.reduce((b, x) => b + (x.k || []).length, 0), 0);
   console.log(lang.id, 'lessons', totalL, 'questions', totalQ, 'cards', totalK);
+  lang.g = (GLOSS[lang.id] || []).map(([term, desc, ex]) => ({ t: term, d: desc, x: ex }));
+  lang.b = PRIMER[lang.id] || null;
   fs.writeFileSync(path.join(ROOT, `data/${lang.id}.js`), `// ${lang.n}\nLANGS.push(${JSON.stringify(lang)});\n`);
 }
 // perbarui LANGMETA di core.js
