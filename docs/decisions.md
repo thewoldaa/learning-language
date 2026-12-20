@@ -105,3 +105,35 @@
   src≥2, gl≥2) dan kamus tidak menambah `.cl`; `#/g` dan `#/b` dicek untuk
   12 bahasa (tanpa masalah).
 
+
+## Pustaka: indeks nama dokumentasi resmi (jutaan entri)
+
+- Permintaan: "perlengkap lagi materi belajar sampai hampir jutaan sumber dan
+  informasi kita gabung ke satu tempat untuk belajar". Ditambahkan **Pustaka**
+  (`#/lib`, `#/lib/<lang>`) = indeks nama dari dokumentasi resmi tiap bahasa
+  (kelas, fungsi, method, tipe, operator, keyword) + **indeks paket**
+  (`#/pkg/py`, `#/pkg/php`, `#/pkg/rs`).
+- Data: `data/lib/<id>.js` — format padat `{b: base URL, k: kind per entri
+  (base36, 1 char), n: nama (\n), u: path relatif (\n)}` plus opsional
+  `b2/k2/n2/u2` untuk sumber kedua (Node.js API masuk ke js).
+  `data/pkg/<id>.js` — `window.PKG[id]` = daftar nama dipisah \n.
+  Semua dimuat lazy (script tag dinamis) hanya saat rute pustaka dibuka.
+- Sumber (resmi, di-crawl sekali, hasilnya statis — situs tidak memanggil
+  jaringan): MDN sitemap (js), TypeScript handbook (ts), Rust std all.html +
+  docs.rs sitemap (rs), cppreference AllPages (cpp), pkg.go.dev/std + halaman
+  paket (go), docs.python.org objects.inv (py), Java 21 index-files + allclasses
+  (java), Kotlin stdlib (kt), php.net function index (php), Swift DocC index
+  (swift), api.dart.dev (dart), nodejs.org/api/all.html (node → js).
+- Jumlah: 118.579 nama API (java 55.713, swift 17.426, dart 11.932, py 11.535,
+  cpp 6.499, js 5.290 (MDN 1.310 + Node 3.980), go 3.405, kt 2.273, php 2.150,
+  rs 1.948, cs 289, ts 119) + 1.799.847 nama paket (py 971.316, php 483.571,
+  rs 344.960) → **1.918.426** entri gabungan. `tools/libinfo.js` mencetak ini.
+- UI: `libHub()` (semua bahasa + indeks paket), `libPage(id)` (cari nama,
+  maks 200 baris tampil + hitungan), `pkgPage(id)`. Kotak cari `#libfilter`
+  memfilter baris di memori; tiap baris <a target=_blank> ke halaman resmi
+  (base + path; py→pypi.org/project/<n>/, php→packagist.org/packages/<n>,
+  rs→docs.rs/<n>/latest/). Jenis ditampilkan lewat `UI.libKinds` (14 jenis).
+- Tautan: tombol "Pustaka" di hero beranda, di hero halaman bahasa
+  (`#/lib/<lang>`), dan di `#/lib` hub.
+- Validator: cek `LIBMETA`/`PKGMETA` cocok dengan isi file (baris nama,
+  panjang k, jumlah path, base https), file harus ada.

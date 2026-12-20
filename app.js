@@ -129,7 +129,7 @@ function home() {
   const totalCards = LANGMETA.reduce((a, m) => a + m.k, 0);
   const anyDone = Object.keys(S.done).length > 0;
   app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
-  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/board">${u('board')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
+  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/board">${u('board')}</a><a class="ghost-btn" href="#/lib">${u('libTitle')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
   <aside class="statgrid">
     <div class="statcard"><span>${u('streak')}</span><b class="orn flame">${FLAME}${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
     <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
@@ -149,7 +149,7 @@ function langPage(id) {
   app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${l.n}</b></nav>
   <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${lv != null ? `<span class="pill">${esc(lvlName(lv))}</span><span class="pill soft">${u('lvlStartAt', startU)}</span>` : ''}${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
   <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p></div></header>
-  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
+  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <a class="ghost-btn" href="#/lib/${l.id}">${u('libTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
   ${(l.units || []).map(un => {
     const uDone = un.ls.filter(x => S.done[x.id]).length;
     const uNo = parseInt(un.id.replace('u', ''), 10);
@@ -215,6 +215,95 @@ function primerPage(id) {
   <section class="mcard"><h2><span class="mnum">4</span>${u('primerRun')}</h2><p>${esc(T(b.run))}</p></section>
   </article>
   <p class="glosmore"><a class="ghost-btn" href="#/g/${l.id}">${u('glosOpen')}</a> <a class="ghost-btn" href="#/l/${l.id}">${l.n}</a></p>`;
+}
+// ---------- Pustaka: indeks nama dari dokumentasi resmi (data/lib, data/pkg) ----------
+const LIBLOAD = {}, PKGLOAD = {};
+function loadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = () => res(true);
+    s.onerror = () => rej(new Error('gagal memuat ' + src));
+    document.head.appendChild(s);
+  });
+}
+function loadLib(id) {
+  if (window.LIB && window.LIB[id]) return Promise.resolve(window.LIB[id]);
+  if (!LIBLOAD[id]) LIBLOAD[id] = loadScriptOnce('data/lib/' + id + '.js').then(() => window.LIB[id]);
+  return LIBLOAD[id];
+}
+function loadPkg(id) {
+  if (window.PKG && window.PKG[id]) return Promise.resolve(window.PKG[id]);
+  if (!PKGLOAD[id]) PKGLOAD[id] = loadScriptOnce('data/pkg/' + id + '.js').then(() => window.PKG[id]);
+  return PKGLOAD[id];
+}
+function libDecode(o) {
+  const rows = [];
+  const add = (ns, ks, us, b) => { const n = ns.split('\n'), uu = us.split('\n'); for (let i = 0; i < n.length; i++) rows.push([n[i], parseInt(ks[i] || '0', 36), b + uu[i]]); };
+  add(o.n, o.k, o.u, o.b);
+  if (o.n2) add(o.n2, o.k2, o.u2, o.b2);
+  return rows;
+}
+function libSearchBox(listId) {
+  const fi = $('#libfilter'), box = $('#liblist'), cnt = $('#libcount'), none = $('#libnone');
+  const all = window.__libRows || [];
+  const kinds = (UI.libKinds || []).map(k => T(k));
+  const LIMIT = 200;
+  const draw = q => {
+    q = (q || '').trim().toLowerCase();
+    const hit = q ? all.filter(r => r[0].toLowerCase().includes(q)) : all;
+    box.innerHTML = hit.slice(0, LIMIT).map(r => `<a class="librow" href="${esc(r[2])}" target="_blank" rel="noopener"><span class="libkind">${esc(kinds[r[1]] || '')}</span><code>${esc(r[0])}</code></a>`).join('');
+    cnt.textContent = u('libShow', Math.min(hit.length, LIMIT), hit.length);
+    none.hidden = hit.length > 0;
+  };
+  if (fi) fi.oninput = () => draw(fi.value);
+  draw('');
+  return draw;
+}
+function libHub() {
+  const pkgN = { py: 'Python', php: 'PHP', rs: 'Rust' };
+  const libTot = Object.keys(LIBMETA).reduce((a, k) => a + (LIBMETA[k] || 0), 0);
+  const pkgTot = Object.keys(PKGMETA).reduce((a, k) => a + (PKGMETA[k] || 0), 0);
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('libTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('libTitle')}</h1><p class="lead">${u('libLead')}</p></div></header>
+  <p class="pill soft">${u('libCount', libTot)}</p>
+  <ul class="langs libhub">${LANGMETA.map(m => `<li><a href="#/lib/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${u('libCount', LIBMETA[m.id] || 0)}</span></div></a></li>`).join('')}</ul>
+  <h2 class="h2">${u('libPkgTitle')}</h2><p class="hint" style="text-align:left">${u('libPkgLead')}</p>
+  <p class="pill soft">${u('libPkgCount', pkgTot)}</p>
+  <ul class="langs libhub">${Object.keys(PKGMETA).map(id => { const m = LANGMETA.find(x => x.id === id) || { n: pkgN[id] || id, id }; return `<li><a href="#/pkg/${id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${u('libPkgCount', PKGMETA[id])}</span></div></a></li>`; }).join('')}</ul>`;
+}
+async function libPage(id) {
+  const l = get(id) || LANGMETA.find(m => m.id === id); if (!l || !LIBMETA[id]) return home();
+  app.innerHTML = `<p class="hint" style="text-align:left">${u('loading')}</p>`;
+  try { await loadLib(id); } catch (e) { app.innerHTML = `<p class="hint">${u('loading')}</p>`; return; }
+  window.__libRows = libDecode(window.LIB[id]);
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${u('libTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${u('libTitle')} · ${l.n}</h1><p class="lead">${u('libLead')}</p></div></header>
+  <p class="pill soft">${u('libCount', window.__libRows.length)}</p>
+  <input class="in" id="libfilter" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('libSearch')}" aria-label="${u('libSearch')}">
+  <p class="hint" id="libcount" style="text-align:left"></p>
+  <div id="liblist" class="liblist"></div>
+  <p class="hint" id="libnone" hidden>${u('libNone')}</p>
+  <p class="glosmore"><a class="ghost-btn" href="#/lib">${u('libAll')}</a> <a class="ghost-btn" href="#/l/${l.id}">${l.n}</a></p>`;
+  libSearchBox();
+}
+async function pkgPage(id) {
+  if (!PKGMETA[id]) return home();
+  app.innerHTML = `<p class="hint" style="text-align:left">${u('loading')}</p>`;
+  try { await loadPkg(id); } catch (e) { app.innerHTML = `<p class="hint">${u('loading')}</p>`; return; }
+  const names = window.PKG[id].split('\n');
+  const urlFor = n => id === 'py' ? 'https://pypi.org/project/' + encodeURIComponent(n) + '/' : id === 'php' ? 'https://packagist.org/packages/' + n : 'https://docs.rs/' + n + '/latest/';
+  window.__libRows = names.map(n => [n, 13, urlFor(n)]);
+  const m = LANGMETA.find(x => x.id === id) || { n: id, id };
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/lib">${u('libTitle')}</a><span>/</span><b>${u('libPkgTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(m)}</i><div><h1>${u('libPkgTitle')} · ${m.n}</h1><p class="lead">${u('libPkgLead')}</p></div></header>
+  <p class="pill soft">${u('libPkgCount', names.length)}</p>
+  <input class="in" id="libfilter" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('libPkgSearch')}" aria-label="${u('libPkgSearch')}">
+  <p class="hint" id="libcount" style="text-align:left"></p>
+  <div id="liblist" class="liblist"></div>
+  <p class="hint" id="libnone" hidden>${u('libNone')}</p>
+  <p class="glosmore"><a class="ghost-btn" href="#/lib">${u('libAll')}</a></p>`;
+  libSearchBox();
 }
 function lessonPage(id) {
   const f = findLesson(id); if (!f) return home();
@@ -788,6 +877,7 @@ async function route() {
     let need = null;
     if (r === 'l') need = a;
     else if (r === 'g' || r === 'b') need = a;
+    else if (r === 'lib' && a) need = a;
     else if (r === 't' || r === 'p') need = langOfLesson(a);
     else if (r === 'f') need = LANGMETA.some(m => m.id === a) ? a : langOfLesson(a);
     else if (r === 'r') need = a || null; // null = semua bahasa yang sudah punya progres
@@ -810,6 +900,8 @@ async function route() {
     if (r === 't') return lessonPage(a);
     if (r === 'g') return glossPage(a);
     if (r === 'b') return primerPage(a);
+    if (r === 'lib') return a ? libPage(a) : libHub();
+    if (r === 'pkg') return pkgPage(a);
     if (r === 'p') return lessonPractice(a);
     if (r === 'f') return cardsPage(a);
     if (r === 'r') return mixedPage(a || null);

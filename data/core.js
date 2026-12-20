@@ -124,3 +124,26 @@ Object.assign(UI,{
 });
 // Ringkasan ringan per bahasa untuk beranda (data penuh dimuat saat dibuka).
 const LANGMETA=[{"id":"js","n":"JavaScript","m":"JS","d":["Bahasa web. Jalan di browser dan server.","The language of the web. Runs in browsers and on servers.","Web の言語。ブラウザでもサーバーでも動きます。"],"lc":24,"q":192,"k":144},{"id":"ts","n":"TypeScript","m":"TS","d":["JavaScript dengan tipe statis.","JavaScript with static types.","静的型付きの JavaScript。"],"lc":24,"q":192,"k":144},{"id":"rs","n":"Rust","m":"Rs","d":["Cepat dan aman memori tanpa garbage collector.","Fast and memory-safe without a garbage collector.","GC なしで高速かつメモリ安全。"],"lc":24,"q":192,"k":144},{"id":"cpp","n":"C++","m":"C++","d":["Kontrol penuh atas performa dan memori.","Full control over performance and memory.","性能とメモリを完全に制御できます。"],"lc":24,"q":192,"k":144},{"id":"cs","n":"C#","m":"C#","d":["Bahasa .NET untuk desktop, web, dan game Unity.","The .NET language for desktop, web, and Unity games.","デスクトップ、Web、Unity ゲーム向けの .NET 言語。"],"lc":24,"q":192,"k":144},{"id":"go","n":"Go","m":"Go","d":["Sederhana, cepat dikompilasi, kuat untuk server.","Simple, fast to compile, strong for servers.","シンプルでコンパイルが速く、サーバーに強い。"],"lc":24,"q":192,"k":144},{"id":"py","n":"Python","m":"Py","d":["Bahasa yang mudah dibaca untuk skrip, data, dan web.","An easy-to-read language for scripts, data, and the web.","スクリプト、データ、Web に使われる読みやすい言語です。"],"lc":24,"q":192,"k":144},{"id":"java","n":"Java","m":"Jv","d":["Bahasa berorientasi objek yang berjalan di JVM di mana-mana.","An object-oriented language running on the JVM everywhere.","あらゆる場所の JVM で動くオブジェクト指向言語です。"],"lc":24,"q":192,"k":144},{"id":"kt","n":"Kotlin","m":"Kt","d":["Bahasa modern untuk Android yang interoperabel dengan Java.","A modern language for Android that interoperates with Java.","Java と相互運用できる Android 向けのモダンな言語です。"],"lc":24,"q":192,"k":144},{"id":"php","n":"PHP","m":"PHP","d":["Bahasa skrip untuk web yang berjalan di server.","A scripting language for the web running on servers.","サーバーで動く Web 用スクリプト言語です。"],"lc":24,"q":192,"k":144},{"id":"swift","n":"Swift","m":"Sw","d":["Bahasa modern Apple untuk iOS dan macOS.","Apple modern language for iOS and macOS.","iOS と macOS 向けの Apple のモダン言語です。"],"lc":24,"q":192,"k":144},{"id":"dart","n":"Dart","m":"Dt","d":["Bahasa Flutter untuk aplikasi multiplatform.","The Flutter language for multiplatform apps.","マルチプラットフォームアプリ向け Flutter 言語です。"],"lc":24,"q":192,"k":144}];
+
+const LIBMETA={"java":55713,"py":11535,"rs":1948,"cpp":6499,"go":3405,"php":2150,"js":5290,"ts":119,"cs":289,"kt":2273,"dart":11932,"swift":17426};
+
+const PKGMETA={"py":971316,"php":483571,"rs":344960};
+
+// --- Pustaka: indeks nama dari dokumentasi resmi (data/lib, data/pkg) ---
+Object.assign(UI,{
+ libTitle:P('Pustaka | Reference library | リファレンスライブラリ'),
+ libLead:P('Indeks lengkap nama dari dokumentasi resmi tiap bahasa: kelas, fungsi, method, tipe, operator. Cari namanya, lalu klik untuk membuka halaman resminya. | A complete index of names from each language official documentation: classes, functions, methods, types, operators. Search a name, then click to open its official page. | 各言語の公式ドキュメントの名前を完全に収録した索引です：クラス、関数、メソッド、型、演算子。名前を検索してクリックすると公式ページが開きます。'),
+ libCount:n=>[`${n} nama`,`${n} names`,`${n} 件の名前`],
+ libSearch:P('Cari nama… | Search names… | 名前を検索…'),
+ libNone:P('Tidak ada yang cocok. | Nothing matches. | 一致するものがありません。'),
+ libHint:P('Klik nama untuk membuka dokumentasi resminya. | Click a name to open its official documentation. | 名前をクリックすると公式ドキュメントが開きます。'),
+ libShow:(a,b)=>[`Menampilkan ${a} dari ${b} nama. Ketik untuk mempersempit.`,`Showing ${a} of ${b} names. Type to narrow.`,`${b} 件中 ${a} 件を表示。入力で絞り込めます。`],
+ libOpen:P('Buka pustaka | Open the library | ライブラリを開く'),
+ libAll:P('Semua pustaka | All libraries | すべてのライブラリ'),
+ libPkgTitle:P('Pustaka paket | Package index | パッケージ索引'),
+ libPkgLead:P('Indeks nama paket dari registri resmi. Cari nama paket lalu klik untuk membuka halamannya. | An index of package names from the official registries. Search a package name, then click to open its page. | 公式レジストリのパッケージ名の索引です。パッケージ名を検索してクリックするとページが開きます。'),
+ libPkgCount:n=>[`${n} paket`,`${n} packages`,`${n} 個のパッケージ`],
+ libPkgSearch:P('Cari nama paket… | Search package names… | パッケージ名を検索…'),
+ libPkgOpen:P('Buka indeks paket | Open the package index | パッケージ索引を開く'),
+ libKinds:[P('kelas | class | クラス'),P('fungsi | function | 関数'),P('metode | method | メソッド'),P('variabel | variable | 変数'),P('konstanta | constant | 定数'),P('error | exception | 例外'),P('tipe | type | 型'),P('operator | operator | 演算子'),P('kata kunci | keyword | キーワード'),P('makro | macro | マクロ'),P('properti | property | プロパティ'),P('konstruktor | constructor | コンストラクタ'),P('modul | module | モジュール'),P('referensi | reference | リファレンス')]
+});

@@ -64,6 +64,11 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
   searchable glossary per language lives at `#/g/<lang>`, and a "Dasar banget"
   (absolute basics) primer at `#/b/<lang>` walks through the first program
   line by line, with the basic rules and how to run it.
+- **Reference library (Pustaka)** — a searchable index of ~1.9 million names
+  from the official documentation of every language (`#/lib`, `#/lib/<lang>`:
+  118,579 API names — classes, functions, methods, types, operators — each
+  linking to its official page) plus package indexes (`#/pkg/py` 971,316 PyPI
+  names, `#/pkg/php` 483,571 Packagist names, `#/pkg/rs` 344,960 docs.rs crates).
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).
@@ -79,12 +84,15 @@ style.css           layout + question components
 app.js              practice engine v2 (11 question types, migration, mixed)
 data/core.js        P(), UI in 3 languages, LANGS=[], LANGMETA (home summary)
 data/<id>.js        one file per language: units[].ls[] holds lessons
+data/lib/<id>.js    reference library index per language (names + kinds + relative URLs)
+data/pkg/<id>.js    package-name index (py, php, rs) — one name per line
 tools/validate.js   structure & content checker
 tools/verify-all.js semantic audit of every question (dupes, keys, hints)
 tools/check-out.js  runs `out` answers in the real runtime and compares
 tools/generate-lessons.js  fills any missing lessons (idempotent)
 tools/glossary.js   per-language command glossary (term, meaning, example)
 tools/primer.js     per-language "Dasar banget" primer (first program, line by line)
+tools/libinfo.js    prints the reference-library / package-index counts
 docs/decisions.md   decisions & status
 learning-language-expansion-spec.md   build spec
 ```
@@ -98,6 +106,9 @@ learning-language-expansion-spec.md   build spec
   memory. Hovering a language card prefetches it.
 - Data files are compacted (single-line JSON).
 - Initial load stays light: language data is still fetched on demand only.
+- The reference library (`data/lib/<id>.js`) and package indexes (`data/pkg/<id>.js`)
+  are loaded only when you open `#/lib` or `#/pkg/...` — never on the home page.
+  They are static data: names + kind + relative path, no network calls.
 
 ## Hosting (GitHub Pages, live)
 

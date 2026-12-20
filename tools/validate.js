@@ -116,6 +116,43 @@ for(const l of L){
   }
 }
 
+// pustaka (data/lib, data/pkg): jumlah nama harus cocok dengan LIBMETA / PKGMETA
+try{
+  const libmeta=vm.runInContext('typeof LIBMETA!=="undefined"?LIBMETA:null',ctx);
+  const pkgmeta=vm.runInContext('typeof PKGMETA!=="undefined"?PKGMETA:null',ctx);
+  if(!libmeta||typeof libmeta!=='object')err('global','LIBMETA tidak ada');
+  else for(const id of Object.keys(libmeta)){
+    const f=path.join(dir,'lib',id+'.js');
+    if(!fs.existsSync(f)){err(id,'data/lib/'+id+'.js tidak ada');continue}
+    const c2=vm.createContext({window:{}});
+    try{vm.runInContext(fs.readFileSync(f,'utf8'),c2,{filename:'lib/'+id+'.js'})}catch(e){err(id,'data/lib/'+id+'.js error: '+e.message);continue}
+    const o=c2.window.LIB&&c2.window.LIB[id];
+    if(!o||typeof o.n!=='string'||!o.u||!o.k)err(id,'data/lib/'+id+'.js bentuk salah');
+    else{
+      let n=o.n.split('\n').length,u2=o.u.split('\n').length;
+      if(o.n2){ n+=o.n2.split('\n').length; if(o.u2.split('\n').length!==o.n2.split('\n').length)err(id,'data/lib/'+id+': u2 tidak cocok'); if(o.k2.length!==o.n2.split('\n').length)err(id,'data/lib/'+id+': k2 tidak cocok'); }
+      if(n!==libmeta[id])err(id,`LIBMETA ${libmeta[id]} != baris nama ${n}`);
+      if(u2!==o.n.split('\n').length)err(id,`data/lib/${id}: jumlah path ${u2} != nama ${o.n.split('\n').length}`);
+      if(o.k.length!==o.n.split('\n').length)err(id,`data/lib/${id}: panjang k ${o.k.length} != nama ${o.n.split('\n').length}`);
+      if(o.b&&!/^https:\/\//.test(o.b))err(id,'data/lib/'+id+': base bukan https');
+    }
+  }
+  if(!pkgmeta||typeof pkgmeta!=='object')err('global','PKGMETA tidak ada');
+  else for(const id of Object.keys(pkgmeta)){
+    const f=path.join(dir,'pkg',id+'.js');
+    if(!fs.existsSync(f)){err(id,'data/pkg/'+id+'.js tidak ada');continue}
+    const c3=vm.createContext({window:{}});
+    try{vm.runInContext(fs.readFileSync(f,'utf8'),c3,{filename:'pkg/'+id+'.js'})}catch(e){err(id,'data/pkg/'+id+'.js error: '+e.message);continue}
+    const t=c3.window.PKG&&c3.window.PKG[id];
+    if(typeof t!=='string')err(id,'data/pkg/'+id+'.js bukan string');
+    else{
+      const n=t.split('\n').length;
+      if(n!==pkgmeta[id])err(id,`PKGMETA ${pkgmeta[id]} != ${n}`);
+      if(t.includes('\r'))err(id,'data/pkg/'+id+': ada CR');
+    }
+  }
+}catch(e){err('global','pustaka: '+e.message)}
+
 (async()=>{
   if(process.argv.includes('--links')){
     const urls=new Set();

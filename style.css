@@ -266,3 +266,13 @@ dialog .opt small{display:block;color:var(--mu);font-size:.82rem;font-weight:400
 #lvlGo{margin-top:.4rem;margin-right:.6rem}
 #lvlSkip{margin-top:.4rem}
 #lvlDlg .btn,#exitDlg .btn{margin-top:.8rem}
+
+/* ---- pustaka (indeks nama dokumentasi resmi) ---- */
+.liblist{display:grid;gap:.35rem;margin:.2rem 0 1rem}
+.librow{display:flex;align-items:center;gap:.7rem;padding:.5rem .7rem;border:1px solid var(--ln);border-radius:.6rem;background:var(--card);text-decoration:none;color:var(--tx)}
+.librow:hover{border-color:var(--ac);background:var(--sf)}
+.librow code{font:.92rem "Geist Mono",monospace;font-weight:600;overflow-wrap:anywhere}
+.libkind{flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--mu);border:1px solid var(--ln);border-radius:.4rem;padding:.1rem .35rem;min-width:5.4rem;text-align:center}
+.libhub{margin-top:1rem}
+#libfilter{margin:.8rem 0 .3rem}
+#libcount{margin:.1rem 0 .6rem}
