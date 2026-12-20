@@ -64,3 +64,22 @@
   menyorot poin kunci terkait dan baris fokus menampilkan teks yang diklik.
 - Typo konten diperbaiki: `quotion` ? `quotient` (go-u4-l1), `Kemana` ? `Ke mana`
   (cs-u4-l1).
+
+## Audit jawaban & petunjuk (terakhir)
+
+- `tools/verify-all.js` (baru): audit semantik 2304 soal — opsi duplikat, kunci
+  ms, token `o`, baris `p`, `f` terisi, baris `bug` bukan komentar/kosong,
+  `fix` != kunci, `m` kiri != kanan, `w` duplikat. Hasil: error 0, warn 95
+  (kosmetik: kurung tak seimbang, baris bug duplikat, w duplikat).
+- `tools/check-out.js`: pass 168 fail 0.
+- Audit browser semua 288 pelajaran: setiap soal bisa dijawab benar lewat kunci
+  (288/288), lalu audit materi: `msent` >= 2, `hlbox` >= 1, `kp` = 6,
+  `src` >= 2 https, focusbar terisi, dan tiap poin kunci menyorot baris kode.
+  Setelah perluasan token (angka + stem ringan) + fallback subhead: semua
+  pelajaran bersih (24/24 per bahasa).
+- Blok contoh yang kodenya persis sama dihapus (dedupe di generator) dan
+  contoh JS Promise dijadikan 2 baris (js-u7-l2 tadinya 1 baris).
+- Petunjuk: `tip*` per jenis soal kini lengkap (ditambah `tipF`; `f` tidak lagi
+  memakai `tipW`), `opt.hint` ada di 543 soal (3 bahasa, tidak membocorkan
+  jawaban), tombol Petunjuk muncul sesuai `opt.hint`.
+

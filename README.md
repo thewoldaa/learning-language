@@ -74,6 +74,7 @@ app.js              practice engine v2 (11 question types, migration, mixed)
 data/core.js        P(), UI in 3 languages, LANGS=[], LANGMETA (home summary)
 data/<id>.js        one file per language: units[].ls[] holds lessons
 tools/validate.js   structure & content checker
+tools/verify-all.js semantic audit of every question (dupes, keys, hints)
 tools/check-out.js  runs `out` answers in the real runtime and compares
 tools/generate-lessons.js  fills any missing lessons (idempotent)
 docs/decisions.md   decisions & status
@@ -117,6 +118,7 @@ not change after release.
 
 ```bash
 node tools/validate.js        # full corpus check (8 units × 3 lessons)
+node tools/verify-all.js      # semantic audit of all 2304 questions
 node tools/check-out.js       # verify `out` answers
 ```
 

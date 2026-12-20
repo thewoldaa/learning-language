@@ -425,7 +425,7 @@ function core4(id, s) { // if else
     outCode: wrapProg(id, body), outAns: label,
     exprQ: [`Jika age = ${age}, cabang mana yang berjalan pada age >= 18?`, `If age = ${age}, which branch runs for age >= 18?`, `age = ${age} のとき、age >= 18 ではどの分岐が実行されますか?`],
     exprAns: label, exprWrong: [label === 'adult' ? 'minor' : 'adult', 'tidak ada cabang'],
-    fillTpl: id === 'py' ? '___ age >= 18:' : id === 'rs' ? 'if ___ >= 18 {' : id === 'go' ? 'if age ___ 18 {' : `if (${vr(id, 'age')} ___ 18) {`,
+    fillTpl: id === 'py' ? '___ age >= 18:' : id === 'rs' ? 'if age ___ 18 {' : id === 'go' ? 'if age ___ 18 {' : `if (${vr(id, 'age')} ___ 18) {`,
     fillAns: id === 'py' ? 'if' : '>=',
     bugLines: [decl(id, 'age', age, 'int'), ...ifLines(id, `${vr(id, 'age')} = 18`, [printE(id, '"adult"')], [printE(id, '"minor"')])], bugLine: 2,
     fixWrong: id === 'py' ? 'if age = 18:' : id === 'rs' ? 'if age = 18 {' : `if (${vr(id, 'age')} = 18) {`,
@@ -652,7 +652,7 @@ function core12(id, s) { // scope & closure
     fillTpl: id === 'py' ? 'def f():\n    ___ = 2' : id === 'rs' ? 'let ___ = name;' : '{ let ___ = 2; }',
     fillAns: id === 'py' ? 'x' : id === 'rs' ? 'copy' : 'x',
     ...(() => { const b = buggyOut(custom.out, custom.ans, custom.ans === '2' ? '999' : 'Bimo'); return { bugLines: b.lines.slice(0, 10), bugLine: Math.min(b.line, 10) }; })(),
-    fixWrong: printE(id, vr(id, 'x')), fixRight: [custom.out.split('\n').filter(l => l.includes('print') || l.includes('echo') || l.includes('println') || l.includes('cout') || l.includes('WriteLine'))[0] || printE(id, vr(id, 'x'))],
+    fixWrong: printE(id, vr(id, 'z')), fixRight: [custom.out.split('\n').filter(l => l.includes('print') || l.includes('echo') || l.includes('println') || l.includes('cout') || l.includes('WriteLine'))[0] || printE(id, vr(id, 'x'))],
     writeExpr: vr(id, 'x'),
     msOpts: [custom.frag.split('\n')[0], printE(id, vr(id, 'x')), '{ let x = 2; }', 'x'], msGood: [0, 1],
   };
@@ -730,7 +730,7 @@ function core15(id, s) { // objek/map
     fillTpl: id === 'py' ? 'print(user[___])' : id === 'java' ? 'scores.get(___)' : id === 'js' || id === 'ts' ? 'console.log(user.___)' : 'scores[___]',
     fillAns: id === 'py' || id === 'java' ? '"score"' : id === 'js' || id === 'ts' ? 'score' : '"Alya"',
     ...(() => { const b = buggyOut(custom.out, '90', '99'); return { bugLines: b.lines.slice(0, 10), bugLine: Math.min(b.line, 10) }; })(),
-    fixWrong: printE(id, keyAccess.replace('90', '99')), fixRight: [printE(id, keyAccess)],
+    fixWrong: printE(id, keyAccess.includes('Alya') ? keyAccess.replace(/Alya/g, 'Bimo') : keyAccess.replace(/score/g, 'socre')), fixRight: [printE(id, keyAccess)],
     writeExpr: keyAccess,
     msOpts: [printE(id, keyAccess), '"Alya"', '90', keyAccess], msGood: [0],
   };
@@ -821,7 +821,7 @@ const core18 = clsCore('getter', '90', [`new User().score lewat getter bernilai 
 const ADV = {
   js: {
     19: { f: `try {\n  throw new Error("gagal");\n} catch {\n  console.log(0);\n}`, o: `try {\n  throw new Error("gagal");\n} catch {\n  console.log(0);\n}`, a: '0', q: P3('throw lalu ditangkap catch mencetak apa?', 'A throw caught by catch prints what?', 'throw して catch で受けると何が出力されますか?'), ft: '___ {\n  console.log(0);\n}', fa: 'catch' },
-    20: { f: `Promise.resolve(42).then((v) => console.log(v));`, o: `Promise.resolve(42).then((v) => console.log(v));`, a: '42', q: P3('Promise.resolve(42) menghasilkan nilai apa?', 'What value does Promise.resolve(42) produce?', 'Promise.resolve(42) の値は何ですか?'), ft: '___(42).then((v) => console.log(v));', fa: 'Promise.resolve' },
+    20: { f: `const p = Promise.resolve(42);\np.then((v) => console.log(v));`, o: `Promise.resolve(42).then((v) => console.log(v));`, a: '42', q: P3('Promise.resolve(42) menghasilkan nilai apa?', 'What value does Promise.resolve(42) produce?', 'Promise.resolve(42) の値は何ですか?'), ft: '___(42).then((v) => console.log(v));', fa: 'Promise.resolve' },
     21: { f: `async function main() {\n  const v = await Promise.resolve(7);\n  console.log(v);\n}\nmain();`, o: `async function main() {\n  const v = await Promise.resolve(7);\n  console.log(v);\n}\nmain();`, a: '7', q: P3('await Promise.resolve(7) bernilai apa?', 'What is await Promise.resolve(7)?', 'await Promise.resolve(7) の値は?'), ft: '___ function main() {\n  const v = await Promise.resolve(7);\n}', fa: 'async' },
   },
   ts: {
@@ -1007,11 +1007,21 @@ function buggyOut(code, ans, wrong) {
   const lines = String(code).split('\n');
   const isPrint = l => /println|print|echo|cout|WriteLine|System\.out|fmt\.Println/.test(l);
   let idx = lines.findIndex(l => isPrint(l) && l.includes(ans));
-  if (idx < 0) idx = lines.findIndex(l => l.includes(ans));
-  if (idx < 0) idx = lines.findIndex(isPrint);
+  if (idx >= 0) { lines[idx] = lines[idx].replace(ans, wrong); return { lines, line: idx + 1 }; }
+  idx = lines.findIndex(l => l.includes(ans));
+  if (idx >= 0) { lines[idx] = lines[idx].replace(ans, wrong); return { lines, line: idx + 1 }; }
+  idx = lines.findIndex(isPrint);
   if (idx < 0) idx = 0;
-  if (lines[idx].includes(ans)) lines[idx] = lines[idx].replace(ans, wrong);
-  else lines[idx] = lines[idx] + ' // ' + wrong;
+  // literal angka pertama pada baris cetak diganti
+  if (/\d/.test(lines[idx])) { lines[idx] = lines[idx].replace(/\d+/, '999'); return { lines, line: idx + 1 }; }
+  // literal string pertama pada baris cetak diganti isinya
+  const sm = lines[idx].match(/"[^"]+"/);
+  if (sm) { lines[idx] = lines[idx].replace(sm[0], '"x"'); return { lines, line: idx + 1 }; }
+  // baris terakhir sebelum cetak yang memuat angka
+  for (let j = idx - 1; j >= 0; j--) {
+    if (/\d/.test(lines[j])) { lines[j] = lines[j].replace(/\d+/, '999'); return { lines, line: j + 1 }; }
+  }
+  lines[idx] = lines[idx] + ' // ' + wrong;
   return { lines, line: idx + 1 };
 }
 function ansCard(ans) {
@@ -1053,10 +1063,14 @@ function tokenLine(core, id) {
   if (typeof core.fillAns === 'string') cands.push(core.fillTpl.replace('___', core.fillAns));
   cands.push(printE(id, id === 'py' ? core.writeExpr.replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False') : core.writeExpr));
   for (const b of core.blocks) cands.push(...b.code.split('\n'));
-  for (const c of cands) {
-    if (!c || /"[^"]*\s[^"]*"/.test(c)) continue;
-    const toks = c.trim().split(/\s+/).filter(Boolean);
-    if (toks.length >= 3 && toks.length <= 8) return toks;
+  const bal = s => { let d = 0; for (const ch of s) { if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) d--; } return d === 0; };
+  for (const pass of [true, false]) {
+    for (const c of cands) {
+      if (!c || /"[^"]*\s[^"]*"/.test(c)) continue;
+      if (pass && !bal(c)) continue;
+      const toks = c.trim().split(/\s+/).filter(Boolean);
+      if (toks.length >= 3 && toks.length <= 8) return toks;
+    }
   }
   return printE(id, core.writeExpr).split(' ').filter(Boolean).concat([';', core.writeExpr]).slice(0, 6);
 }
@@ -1065,12 +1079,12 @@ function orderLines(core, id) {
   for (const b of core.blocks) pools.push(b.code.split('\n').filter(x => x.trim() !== ''));
   pools.push((core.outCode || '').split('\n').filter(x => x.trim() !== ''));
   pools.push([...core.bugLines]);
-  for (const ls of pools) if (ls.length >= 3) return ls.slice(0, Math.min(4, ls.length));
-  const ls = [...pools[pools.length - 1]];
-  while (ls.length < 3) ls.push(id === 'py' ? '# latihan' : '// latihan');
-  return ls.slice(0, 4);
+  const uniq = ls => { const seen = new Set(), o = []; for (const l of ls) { const k = l.trim(); if (!seen.has(k)) { seen.add(k); o.push(l); } } return o; };
+  for (const ls0 of pools) { const ls = uniq(ls0); if (ls.length >= 3) return ls.slice(0, Math.min(4, ls.length)); }
+  return uniq(pools[pools.length - 1]);
 }
 function buildExercises(core, slot, id, seed, langName) {
+  const normG = s => String(s).replace(/"/g, "'").replace(/\s+/g, ' ').trim().replace(/\s*([()[\]{},;:.=+\-*/%<>!&|?^~])\s*/g, '$1').replace(/;$/, '');
   const outAns = core.outAns;
   const whyOut = P3(`Programnya mencetak ${outAns}, yaitu hasil menjalankan baris-barisnya dengan nilai pada contoh.`, `The program prints ${outAns}, the result of running its lines with the example values.`, `プログラムは ${outAns} を出力します。これは例の値で各行を実行した結果です。`);
   const hintOut = P3('Perhatikan nilai variabel sebelum baris yang mencetak.', 'Watch the variable values before the printing line.', '出力する行の前に変数の値を確認してください。');
@@ -1106,6 +1120,7 @@ function buildExercises(core, slot, id, seed, langName) {
     },
     p() {
       const ls = orderLines(core, id);
+      if (ls.length < 3) return mk.o();
       return ['p', P3('Susun baris kode dalam urutan yang benar.', 'Put the code lines in the correct order.', 'コードの行を正しい順序に並べてください。'), ls, P3(`Urutan yang benar dimulai dari baris pertama contoh.`, `The correct order starts with the first line of the example.`, `正しい順序は例の最初の行から始まります。`)];
     },
     ms() {
@@ -1132,7 +1147,7 @@ function buildExercises(core, slot, id, seed, langName) {
       const wx = id === 'py' ? core.writeExpr.replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False') : core.writeExpr;
       const line = printE(id, wx);
       const acc = [line];
-      if (line.endsWith(';')) acc.push(line.slice(0, -1));
+      if (line.endsWith(';') && normG(line.slice(0, -1)) !== normG(line)) acc.push(line.slice(0, -1));
       return ['w', P3(`Tulis satu baris kode yang mencetak ${wx}.`, `Write one line of code that prints ${wx}.`, `${wx} を出力する1行のコードを書いてください。`), acc, P3(`Baris yang diterima adalah: ${line}.`, `An accepted line is: ${line}.`, `受け付けられる行は次のとおりです: ${line}。`), { hint: hintW }];
     },
   };
@@ -1154,12 +1169,18 @@ function buildLesson(id, langName, slotNum, seed) {
     [P3('Kapan topik ini sebaiknya dipakai?', 'When should this topic be used?', 'このトピックはいつ使うべきですか?'), slot.when],
     [core.exprQ, ansCard(core.exprAns)],
   ];
+  // Buang blok contoh yang isinya persis sama (beberapa template memakai kode yang sama dua kali).
+  let blocks = core.blocks || [];
+  if (blocks.length > 1) {
+    const seen = new Set();
+    blocks = blocks.filter(b => { const k = String(b.code); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
   return {
     id: `${id}-u${u}-l${i}`,
     t: title,
     lvl,
     x: longX(slot, id, langName, term),
-    c: core.blocks,
+    c: blocks,
     k: cards,
     src: SRC[id].map(s => [...s]),
     e: buildExercises(core, slot, id, seed, langName),
@@ -1176,6 +1197,7 @@ function expandExisting(les, id, langName) {
 }
 
 // ---------- main ----------
+const ORIGINAL = new Set(('js-u1-l1 js-u1-l2 js-u1-l3 js-u2-l1 js-u2-l2 js-u3-l1 js-u4-l1 js-u5-l1 ts-u1-l1 ts-u1-l2 ts-u2-l1 ts-u6-l1 rs-u1-l1 rs-u4-l1 rs-u5-l1 cpp-u1-l1 cpp-u1-l2 cpp-u4-l1 cpp-u5-l2 cs-u1-l1 cs-u1-l2 cs-u4-l1 cs-u5-l1 go-u1-l1 go-u1-l2 go-u4-l1 go-u5-l2 py-u1-l1 py-u1-l2 py-u1-l3 py-u3-l1 py-u3-l2 py-u4-l1 java-u1-l1 java-u1-l2 java-u4-l1 kt-u1-l1 kt-u1-l2 kt-u4-l1 php-u1-l1 php-u1-l2 php-u4-l1 swift-u1-l1 swift-u1-l2 swift-u4-l1 dart-u1-l1 dart-u1-l2 dart-u4-l1').split(' '));
 let counter = 0;
 for (const lang of LANGS) {
   // normalisasi: pelajaran lama yang unit-nya tidak cocok dengan id dipindah ke unit yang benar
@@ -1197,6 +1219,25 @@ for (const lang of LANGS) {
     }
     lang.units = lang.units.filter(u => u.ls.length);
   }
+  // perbaikan soal lama yang cacat (audit verify-all): kunci harus berbeda dari baris salah
+  {
+    const all = lang.units.flatMap(u => u.ls);
+    const cpp1 = all.find(x => x.id === 'cpp-u1-l1');
+    if (cpp1 && cpp1.e && cpp1.e[7] && cpp1.e[7][0] === 'fix') {
+      cpp1.e[7][2] = 'std::cout << Age;';
+      cpp1.e[7][3] = ['std::cout << age;'];
+      cpp1.e[7][4] = P3('Variabelnya ditulis age dengan huruf kecil. Age dengan huruf besar tidak dikenal compiler, jadi barisnya gagal kompilasi.', 'The variable is lowercase age. Capital Age is unknown to the compiler, so the line fails to compile.', '変数は小文字の age です。大文字の Age はコンパイラに知られていないためコンパイルに失敗します。');
+      cpp1.e[7][5] = { hint: P3('Periksa huruf besar-kecil nama variabelnya.', 'Check the case of the variable name.', '変数名の大文字小文字を確認してください。') };
+    }
+    const ts21 = all.find(x => x.id === 'ts-u2-l1');
+    if (ts21 && ts21.e && ts21.e[3] && ts21.e[3][0] === 'p') {
+      ts21.e[3][2] = ['function f(v: string | number) {', '  if (typeof v === "string") return v.length;', '  return v + 1;', '}'];
+      delete ts21.e[3][5];
+    }
+  }
+  // buang pelajaran hasil generate sebelumnya (bukan 48 pelajaran asli) agar selalu dibangun ulang dari template terbaru
+  for (const un of lang.units) un.ls = un.ls.filter(x => ORIGINAL.has(x.id));
+  lang.units = lang.units.filter(u => u.ls.length);
   const byId = {};
   for (const un of lang.units || []) for (const x of un.ls) byId[x.id] = x;
   for (let slotNum = 1; slotNum <= 24; slotNum++) {

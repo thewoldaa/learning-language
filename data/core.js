@@ -43,6 +43,7 @@ Object.assign(UI,{
  tipBug:P('Ketuk baris yang bermasalah. | Tap the faulty line. | 問題のある行をタップしてください。'),
  tipFix:P('Perbaiki baris ini, lalu periksa. | Fix this line, then check. | この行を修正して確認してください。'),
  tipW:P('Tulis kodenya sendiri. | Write the code yourself. | 自分でコードを書いてください。'),
+ tipF:P('Isi bagian yang kosong. | Fill in the blank. | 空欄を埋めてください。'),
  tipP:P('Urutkan baris kode. | Put the code lines in order. | コードの行を正しい順序に並べてください。'),
  tipOut:P('Ketik persis hasil yang tercetak. | Type exactly what gets printed. | 出力される内容をそのまま入力してください。'),
  tipO:P('Ketuk token untuk memasang atau melepas. | Tap tokens to place or remove them. | トークンをタップして配置・取り消しします。'),

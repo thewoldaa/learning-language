@@ -197,37 +197,45 @@ function lessonPage(id) {
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   const STOP = new Set('yang dan atau untuk dengan dari pada dalam adalah ini itu tidak akan bisa bila ketika saat setiap sebuah suatu the and for with from that this will can when each'.split(' '));
-  const toks = s => new Set((String(s).toLowerCase().match(/[a-z_][a-z0-9_]*/g) || []).filter(w => w.length >= 2 && !STOP.has(w)));
+  const stem = w => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w;
+  const toks = s => new Set((String(s).toLowerCase().match(/[a-z0-9_]+/g) || [])
+    .filter(w => (w.length >= 2 || /^\d+$/.test(w)) && !STOP.has(w)).map(stem));
   const codeLines = [...app.querySelectorAll('.cl')].map(el => ({ el, bi: +el.dataset.bi, li: +el.dataset.li, tk: toks(el.textContent || '') }));
+  const heads = [...app.querySelectorAll('.subhead')].map(el => ({ el, bi: +el.dataset.bi, tk: toks(el.textContent || '') }));
   function scoreParts(partTokens, lineTk) {
     let sc = 0;
     for (const p of partTokens) for (const t of p.tk) if (lineTk.has(t)) sc += p.w;
     return sc;
   }
-  function bestLine(parts) {
+  function bestHit(parts) {
     let best = null, bs = 0;
     for (const ln of codeLines) {
       const sc = scoreParts(parts, ln.tk);
       if (sc > bs) { bs = sc; best = ln; }
     }
-    return best;
+    if (best) return { bi: best.bi, li: best.li };
+    // fallback: blok yang judul subhead-nya paling cocok (sorot bloknya saja, tanpa baris)
+    let bb = null, bh = 0;
+    for (const h of heads) { const sc = scoreParts(parts, h.tk); if (sc > bh) { bh = sc; bb = h; } }
+    if (bb) return { bi: bb.bi, li: null };
+    return null;
   }
   app.querySelectorAll('.msent').forEach(btn => btn.onclick = () => {
     const si = +btn.dataset.si;
     clearHl(); btn.classList.add('hl');
-    const hit = bestLine([{ tk: toks(sents[si] || ''), w: 1 }]);
-    if (hit) hlCode(hit.bi, hit.li); else hlCode(0, 0);
+    const hit = bestHit([{ tk: toks(sents[si] || ''), w: 1 }]);
+    if (hit) hlCode(hit.bi, hit.li); else hlCode(0, null);
     setBar(sents[si]);
   });
   app.querySelectorAll('.kp').forEach(kp => {
     const act = () => {
       clearHl(); kp.classList.add('hl');
       const dt = kp.querySelector('dt'), dd = kp.querySelector('dd');
-      const hit = bestLine([
+      const hit = bestHit([
         { tk: toks(dt ? dt.textContent : ''), w: 1 },
         { tk: toks(dd ? dd.textContent : ''), w: 2 },
       ]);
-      if (hit) hlCode(hit.bi, hit.li); else hlCode(0, 0);
+      if (hit) hlCode(hit.bi, hit.li); else hlCode(0, null);
       setBar(dt ? dt.textContent : '');
     };
     kp.onclick = act;
@@ -272,7 +280,7 @@ function correctDisplay(e) {
   }
   return '';
 }
-const tipFor = t => ({ ms: 'tipMs', m: 'tipM', bug: 'tipBug', fix: 'tipFix', w: 'tipW', p: 'tipP', out: 'tipOut', o: 'tipO', f: 'tipW' }[t]);
+const tipFor = t => ({ ms: 'tipMs', m: 'tipM', bug: 'tipBug', fix: 'tipFix', w: 'tipW', p: 'tipP', out: 'tipOut', o: 'tipO', f: 'tipF' }[t]);
 
 function runPractice(items, mode, meta) {
   // items: [{e, qid, lid, isRetry}]
@@ -362,7 +370,7 @@ function runPractice(items, mode, meta) {
     }
     if (e[0] === 'out') b += `${code(e[2])}<textarea class="in" id="fi" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('ph')}" ${done ? 'disabled' : ''} aria-label="${u('ph')}">${esc(single)}</textarea>`;
     if (e[0] === 'w') b += `<textarea class="in" id="fi" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('ph')}" ${done ? 'disabled' : ''} aria-label="${u('ph')}">${esc(single)}</textarea>`;
-    if (e[0] === 'fix') b += `${code(e[2])}<p class="hint" style="text-align:left">${u('tipFix')}</p><textarea class="in" id="fi" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('ph')}" ${done ? 'disabled' : ''} aria-label="${u('ph')}">${esc(single)}</textarea>`;
+    if (e[0] === 'fix') b += `${code(e[2])}<textarea class="in" id="fi" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${u('ph')}" ${done ? 'disabled' : ''} aria-label="${u('ph')}">${esc(single)}</textarea>`;
     if (e[0] === 'bug') {
       b += `<div class="codebox">${e[2].split('\n').map((ln, i) => {
         let cls = 'codeln' + (bugSel === i + 1 ? ' on' : '');
