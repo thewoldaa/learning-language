@@ -5,8 +5,8 @@ const OLD = { js: ['js-u1-l1', 'js-u4-l1'], ts: ['ts-u1-l1', 'ts-u6-l1'], rs: ['
 
 function migrate(S) {
   if (!S || typeof S !== 'object') S = {};
-  if (S.v === 2) return { xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, v: 2 };
-  const n = { v: 2, xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: {}, box: {}, wrong: {}, best: {} };
+  if (S.v === 2) return { xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, v: 2 };
+  const n = { v: 2, xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: {}, box: {}, wrong: {}, best: {}, name: '', level: {} };
   for (const id in OLD) OLD[id].forEach((lid, i) => { if (S.done && S.done[id + i]) n.done[lid] = 1; });
   for (const k in S.box || {}) { const m = k.match(/^([a-z]+)(\d+)\.(\d+)$/); if (m && OLD[m[1]] && OLD[m[1]][+m[2]]) n.box[`${OLD[m[1]][+m[2]]}.k${m[3]}`] = S.box[k]; }
   return n;
@@ -32,6 +32,15 @@ let LI = detectLang();
 const T = x => Array.isArray(x) ? (x[LI] ?? x[0]) : x;
 const u = (k, ...a) => { const v = UI[k]; return T(typeof v == 'function' ? v(...a) : v); };
 const save = save0;
+// --- progres, level per bahasa, dan status tersimpan untuk popup keluar ---
+function stateHash() { const s = JSON.stringify(S); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return String(h); }
+function exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
+function hasProgress() { return S.xp > 0 || Object.keys(S.done).length > 0; }
+function isDirty() { return hasProgress() && localStorage.getItem('kc_saved') !== stateHash(); }
+function markSaved() { try { localStorage.setItem('kc_saved', stateHash()); } catch (e) {} }
+const START_UNIT = [1, 2, 4, 6, 7];
+const lvlName = n => u('lvl' + Math.max(0, Math.min(4, n | 0)));
+function myLevel(langId) { const l = S.level && S.level[langId]; return l && typeof l.level === 'number' ? l.level : null; }
 const day = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return day(d); };
 const alive = () => S.last === day() || S.last === ago(1);
@@ -91,6 +100,7 @@ const sfxOk = () => beep([[660, .12, 'sine', .11], [880, .18, 'sine', .11]]);
 const sfxNo = () => beep([[220, .16, 'square', .07], [160, .22, 'square', .07]]);
 const sfxFin = () => beep([[523, .12], [659, .12], [784, .12], [1046, .25]]);
 const sfxTap = () => beep([[520, .05, 'sine', .05]]);
+const TROPHY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.453 7.453 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52a6.003 6.003 0 017.952 7.048M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-7.951 7.048m0 0a6.726 6.726 0 01-2.749 1.35m0 0a13.764 13.764 0 01-3.63 1.5m0 0a13.729 13.729 0 01-4.729 1.15m0 0a11.638 11.638 0 01-1.838-.123"/></svg>';
 function applySnd() { const b = $('#snd'); if (!b) return; b.innerHTML = (sndOn() ? SND_ON : SND_OFF) + '<span>' + esc(u(sndOn() ? 'sndOn' : 'sndOff')) + '</span>'; b.setAttribute('aria-pressed', String(sndOn())); }
 const chip = () => $('#chip').innerHTML = FLAME + '<span>' + esc(u('days', alive() ? S.streak : 0)) + '</span>';
 const optOf = e => e[LEN[e[0]]] || {};
@@ -107,6 +117,7 @@ function applyTheme() {
 }
 function statics() {
   applyTheme(); applySnd();
+  const bl = $('#boardLink'); if (bl) bl.innerHTML = TROPHY + '<span>' + esc(u('board')) + '</span>';
   document.documentElement.lang = ['id', 'en', 'ja'][LI]; document.title = u('title');
   document.querySelectorAll('[data-k]').forEach(e => e.textContent = u(e.dataset.k));
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.l == CODES[LI]));
@@ -118,46 +129,102 @@ function home() {
   const totalCards = LANGMETA.reduce((a, m) => a + m.k, 0);
   const anyDone = Object.keys(S.done).length > 0;
   app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
-  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}</div></section>
+  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/board">${u('board')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
   <aside class="statgrid">
     <div class="statcard"><span>${u('streak')}</span><b class="orn flame">${FLAME}${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
     <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
     <div class="statcard"><span>${u('done')}</span><b>${Object.keys(S.done).length}/${totalLessons}</b><em>${totalQ} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'}</em></div>
     <div class="statcard"><span>${u('cardsH')}</span><b>${totalCards}</b><em>${LI == 0 ? 'kartu hafalan' : LI == 1 ? 'flashcards' : 'カード'}</em></div>
   </aside>
-  <h2 class="h2">${u('pick')}</h2><ul class="langs">${LANGMETA.map((m, j) => `<li style="--i:${j}"><a href="#/l/${m.id}"><i class="licbox" title="${m.n}" aria-label="${m.n}">${langIcon(m)}</i><div><b>${m.n}</b><span>${T(m.d)}</span></div><em>${doneCountMeta(m)}/${m.lc}</em></a></li>`).join('')}</ul>`;
+  <h2 class="h2">${u('pick')}</h2><ul class="langs">${LANGMETA.map((m, j) => { const lv = myLevel(m.id); return `<li style="--i:${j}"><a href="#/l/${m.id}"><i class="licbox" title="${m.n}" aria-label="${m.n}">${langIcon(m)}</i><div><b>${m.n}</b><span>${T(m.d)}</span>${lv != null ? `<span class="lvlbadge">${esc(lvlName(lv))}</span>` : ''}</div><em>${doneCountMeta(m)}/${m.lc}</em></a></li>`; }).join('')}</ul>`;
+  const he = $('#homeExit'); if (he) he.onclick = () => askExit('#/');
 }
 
 function langPage(id) {
   const l = get(id); if (!l) return home();
   const ls = lessonsOf(l), dc = doneCount(l), hasDone = dc > 0;
+  const lv = myLevel(l.id);
+  const startU = START_UNIT[lv == null ? 0 : lv];
+  const firstStart = ls.find(x => x.id === `${l.id}-u${startU}-l1`);
   app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${l.n}</b></nav>
-  <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
+  <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${lv != null ? `<span class="pill">${esc(lvlName(lv))}</span><span class="pill soft">${u('lvlStartAt', startU)}</span>` : ''}${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
   <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p></div></header>
-  <div class="herocta">${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a></div>
+  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
   ${(l.units || []).map(un => {
     const uDone = un.ls.filter(x => S.done[x.id]).length;
-    return `<section class="unit card"><h3><span>${u('unit', un.id.replace('u', ''))} — ${T(un.t)}</span><span class="unitcount">${uDone}/${un.ls.length}</span></h3><ol class="rows">${un.ls.map((x, i) => `<li><a href="#/t/${x.id}"><span class="no">${i + 1}</span><b>${T(x.t)}</b><span class="lvl">Lv ${x.lvl || 1}</span><em class="${S.done[x.id] ? 'st-done' : 'st-new'}">${S.done[x.id] ? u('fin') : u('start')}</em></a></li>`).join('')}</ol></section>`;
+    const uNo = parseInt(un.id.replace('u', ''), 10);
+    const isStart = lv != null && uNo === startU;
+    return `<section class="unit card${isStart ? ' recstart' : ''}"><h3><span>${u('unit', un.id.replace('u', ''))} — ${T(un.t)}</span><span>${isStart ? `<span class="pill">${u('startHere')}</span> ` : ''}<span class="unitcount">${uDone}/${un.ls.length}</span></span></h3><ol class="rows">${un.ls.map((x, i) => `<li><a href="#/t/${x.id}"><span class="no">${i + 1}</span><b>${T(x.t)}</b><span class="lvl">Lv ${x.lvl || 1}</span><em class="${S.done[x.id] ? 'st-done' : 'st-new'}">${S.done[x.id] ? u('fin') : u('start')}</em></a></li>`).join('')}</ol></section>`;
   }).join('')}
   <h2 class="h2">${u('src')}</h2><ul class="src card">${(l.doc || []).map(d => `<li><a href="${esc(d[1])}" target="_blank" rel="noopener">${esc(d[0])}</a></li>`).join('')}</ul>`;
+  const lb = $('#lvlBtn'); if (lb) lb.onclick = () => openLevel(l.id);
 }
 
+function codeBlockHtml(codeStr, bi) {
+  const lines = String(codeStr).split('\n');
+  return `<div class="codebox hlbox" data-bi="${bi}"><pre><code>${lines.map((ln, i) => `<span class="cl" data-bi="${bi}" data-li="${i}">${esc(ln) || ' '}</span>`).join('')}</code></pre></div>`;
+}
 function lessonPage(id) {
   const f = findLesson(id); if (!f) return home();
   const { lesson: x, lang: l } = f;
-  const blocks = typeof x.c === 'string' ? code(x.c)
-    : (x.c || []).map(b => `<p class="subhead">${esc(T(b.t))}</p>${code(b.code)}`).join('');
+  const isStr = typeof x.c === 'string';
+  const nb = isStr ? 1 : (x.c || []).length;
+  const lineCounts = isStr ? [x.c.split('\n').length] : (x.c || []).map(b => String(b.code).split('\n').length);
+  const blocks = isStr ? codeBlockHtml(x.c, 0)
+    : (x.c || []).map((b, bi) => `<p class="subhead" data-bi="${bi}">${esc(T(b.t))}</p>${codeBlockHtml(b.code, bi)}`).join('');
   const unitNo = (x.id.match(/-u(\d+)-/) || [])[1] || '';
+  const sents = String(T(x.x)).split(/(?<=[.!?。])\s+/).filter(Boolean);
   app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${T(x.t)}</b></nav>
   <div class="pills"><span class="pill">${l.n} · ${u('unit', unitNo)}</span><span class="pill soft">Lv ${x.lvl || 1}</span><span class="pill ${S.done[x.id] ? 'pill-ok' : 'soft'}">${S.done[x.id] ? u('fin') : u('start')}</span></div>
   <article class="doc">
   <h1>${T(x.t)}</h1>
-  <section class="mcard"><h2><span class="mnum">1</span>${u('matConcept')}</h2><p class="material">${esc(T(x.x))}</p></section>
-  <section class="mcard"><h2><span class="mnum">2</span>${u('matExample')}</h2>${blocks}</section>
-  <section class="mcard"><h2><span class="mnum">3</span>${u('matKey')}</h2><dl class="keypoints">${(x.k || []).map(k => `<div><dt>${esc(T(k[0]))}</dt><dd>${esc(T(k[1]))}</dd></div>`).join('')}</dl></section>
+  <section class="mcard"><h2><span class="mnum">1</span>${u('matConcept')}</h2><p class="material">${sents.map((s, i) => `<button type="button" class="msent" data-si="${i}">${esc(s)}</button>`).join(' ')}</p></section>
+  <section class="mcard"><h2><span class="mnum">2</span>${u('matExample')}</h2><p class="hint focusbar" id="focusbar">${u('focusHint')}</p>${blocks}</section>
+  <section class="mcard"><h2><span class="mnum">3</span>${u('matKey')}</h2><dl class="keypoints">${(x.k || []).map((k, i) => `<div class="kp" data-ki="${i}" role="button" tabindex="0"><dt>${esc(T(k[0]))}</dt><dd>${esc(T(k[1]))}</dd></div>`).join('')}</dl></section>
   <section class="mcard"><h2><span class="mnum">4</span>${u('sources')}</h2><ul class="src">${(x.src || []).map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>
   <section class="ready card-cta"><div><h2>${u('siapLatihan')}</h2><p>${u('siapText')}</p><p class="ready-meta">${(x.e || []).length} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'} · ${(x.k || []).length} ${u('cardsH')}</p></div><div class="readybtns"><a class="btn" href="#/p/${x.id}">${u('begin')}</a><a class="ghost-btn" href="#/f/${x.id}">${u('cardsH')}</a></div></section>
   </article>`;
+  // Klik materi / poin kunci / baris kode → perjelas bagian kode yang dibahas.
+  const bar = $('#focusbar');
+  const clearHl = () => app.querySelectorAll('.hl').forEach(el => el.classList.remove('hl'));
+  const setBar = t => { if (bar) bar.textContent = t; };
+  function hlCode(bi, li) {
+    const box = app.querySelector(`.hlbox[data-bi="${bi}"]`);
+    if (!box) return;
+    box.classList.add('hl');
+    if (li != null) { const ln = box.querySelector(`.cl[data-li="${li}"]`); if (ln) ln.classList.add('hl'); }
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  app.querySelectorAll('.msent').forEach(btn => btn.onclick = () => {
+    const si = +btn.dataset.si;
+    clearHl(); btn.classList.add('hl');
+    const bi = nb ? si % nb : 0;
+    hlCode(bi, si % (lineCounts[bi] || 1));
+    setBar(sents[si]);
+  });
+  app.querySelectorAll('.kp').forEach(kp => {
+    const act = () => {
+      const ki = +kp.dataset.ki;
+      clearHl(); kp.classList.add('hl');
+      const bi = nb ? ki % nb : 0;
+      hlCode(bi, ki % (lineCounts[bi] || 1));
+      const dt = kp.querySelector('dt');
+      setBar(dt ? dt.textContent : '');
+    };
+    kp.onclick = act;
+    kp.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); act(); } };
+  });
+  app.querySelectorAll('.cl').forEach(ln => ln.onclick = () => {
+    const bi = +ln.dataset.bi, li = +ln.dataset.li;
+    clearHl(); hlCode(bi, li); ln.classList.add('hl');
+    const kps = app.querySelectorAll('.kp');
+    if (kps.length) { const k = kps[li % kps.length]; if (k) k.classList.add('hl'); }
+    setBar((ln.textContent || '').trim());
+    sfxTap();
+  });
+  app.querySelectorAll('.subhead').forEach(sh => sh.onclick = () => {
+    clearHl(); hlCode(+sh.dataset.bi, null); setBar(sh.textContent);
+  });
 }
 
 function correctDisplay(e) {
@@ -298,7 +365,7 @@ function runPractice(items, mode, meta) {
     const qNo = mode === 'lesson' ? new Set(queue.slice(0, pos + 1).map(i => i.qid)).size : pos + 1;
     const qTotal = mode === 'lesson' ? totalUnique : queue.length;
     const statusTxt = done ? `<span class="qstatus ${right ? 'ok' : 'bad'}">${right ? u('benar') : u('kurang')}</span>` : '';
-    app.innerHTML = `<div class="pbar"><a href="${backHref}">${u('exit')}</a><div class="track"><div style="transform:scaleX(${frac})"></div></div></div>
+    app.innerHTML = `<div class="pbar"><a href="${backHref}" id="exitLink">${u('exit')}</a><div class="track"><div style="transform:scaleX(${frac})"></div></div></div>
     <section class="qa qcard"><div class="qhead"><span class="pill soft">${u('soalDari', Math.min(qNo, qTotal), qTotal)}</span>${statusTxt}</div><h2>${esc(T(e[1]))}</h2>${body(e)}${whyPanel}</section>
     <footer class="bar ${done ? (right ? 'good' : 'bad') : ''}" aria-live="polite"><div>${msg}</div><button class="btn" id="go">${done ? u('next') : u('check')}</button></footer>`;
 
@@ -328,6 +395,7 @@ function runPractice(items, mode, meta) {
     app.querySelectorAll('.fblank').forEach(inp => { inp.oninput = () => vals[+inp.dataset.i] = inp.value; inp.onkeydown = ev => ev.key === 'Enter' && $('#go').click(); });
     const fi = $('#fi');
     if (fi) { fi.oninput = () => single = fi.value; fi.onkeydown = ev => ev.key === 'Enter' && !ev.shiftKey && $('#go').click(); if (!done) fi.focus(); }
+    const xl = $('#exitLink'); if (xl) xl.onclick = ev => { if (isDirty()) { ev.preventDefault(); askExit(backHref); } };
     $('#go').onclick = () => {
       if (done) { pos++; initState(queue[pos] || {}); if (pos < queue.length) draw(); else fin(); return; }
       if (!canCheck(e)) { draw(); return; }
@@ -447,7 +515,7 @@ function cardsPage(param) {
       app.innerHTML = `<section class="fin"><p class="eyebrow">${u('sess')}</p><h1>${u('revd', cards.length)}</h1><p class="lead">${u('note')}</p><div style="margin-top:2rem"><a class="btn" href="${titleBack}">${u('back', langObj ? langObj.n : '')}</a></div></section>`; return;
     }
     const c = cards[n];
-    app.innerHTML = `<div class="pbar"><a href="${titleBack}">${u('exit')}</a><div class="track"><div style="transform:scaleX(${cards.length ? n / cards.length : 0})"></div></div></div>
+    app.innerHTML = `<div class="pbar"><a href="${titleBack}" id="exitLink">${u('exit')}</a><div class="track"><div style="transform:scaleX(${cards.length ? n / cards.length : 0})"></div></div></div>
     <div class="fcscene"><button class="fc3d" id="fc" aria-label="${u('q')}">
       <span class="fcface ffront"><span class="fclabel">${u('q')}</span><p>${esc(T(c.k[0]))}</p><span class="fctap">${u('flip')}</span></span>
       <span class="fcface fback"><span class="fclabel">${u('a')}</span><p>${esc(T(c.k[1]))}</p></span>
@@ -455,12 +523,163 @@ function cardsPage(param) {
     <div class="two" id="grade" hidden><button class="ghost-btn" data-r="0">${u('forgot')}</button><button class="btn" data-r="1">${u('know')}</button></div>
     <p class="hint" id="fchint">${u('flip')}</p>`;
     $('#fc').onclick = flipCard;
+    const xl2 = $('#exitLink'); if (xl2) xl2.onclick = ev => { if (isDirty()) { ev.preventDefault(); askExit(titleBack); } };
     app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
       S.box[c.key] = +b.dataset.r ? Math.min(3, (S.box[c.key] || 0) + 1) : 0;
       S.xp += 2; tick(); save(); chip(); n++; flip = false; draw();
     });
   }
   draw();
+}
+
+// ---------- leaderboard lokal (nama dari Teleport) ----------
+const BOTS = [['Alya', 2850, 38, 12], ['Bimo', 2400, 33, 9], ['Citra', 2100, 29, 15], ['Dimas', 1750, 24, 7], ['Eka', 1400, 19, 21], ['Fajar', 1050, 14, 5], ['Gita', 760, 10, 8], ['Hadi', 430, 6, 3]];
+function boardPage() {
+  const totalL = LANGMETA.reduce((a, m) => a + m.lc, 0);
+  const myName = (S.name || '').trim() || u('you');
+  const rows = BOTS.map(b => ({ name: b[0], xp: b[1], done: b[2], streak: b[3], me: false }));
+  rows.push({ name: myName, xp: S.xp || 0, done: Object.keys(S.done).length, streak: alive() ? S.streak : 0, me: true });
+  rows.sort((a, b) => b.xp - a.xp || b.done - a.done);
+  const myRank = rows.findIndex(r => r.me) + 1;
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('board')}</b></nav>
+  <p class="eyebrow">${u('board')}</p><h1>${u('board')}</h1><p class="lead">${u('boardNote')}</p>
+  <p class="hint" style="text-align:left">${u('you')}: #${myRank} · ${S.xp} XP</p>
+  <div class="boardlist card">${rows.map((e, i) => `<div class="brow${e.me ? ' me' : ''}${i < 3 ? ' top' : ''}"><span class="brank">${i + 1}</span><div class="bmain"><b>${esc(e.name)}${e.me ? ` <em>(${u('you')})</em>` : ''}</b><span>${u('prog', e.done, totalL)} · ${e.streak} ${u('streak')}</span></div><b class="bxp">${e.xp} XP</b></div>`).join('')}</div>
+  <div style="margin-top:1.5rem"><button class="btn" id="boardName">${u('pname')}</button> <a class="ghost-btn" href="#/">${u('all')}</a></div>`;
+  const bn = $('#boardName'); if (bn) bn.onclick = () => $('#sync').click();
+}
+
+// ---------- popup keluar (simpan kode Teleport dulu) ----------
+let pendingLeave = null;
+function askExit(href) {
+  pendingLeave = href;
+  const t = $('#ex2'); if (t) t.value = exportCode();
+  const d = $('#exitDlg'); if (d && !d.open) d.showModal();
+}
+function leaveTo() {
+  const p = pendingLeave; pendingLeave = null;
+  const d = $('#exitDlg'); if (d && d.open) d.close();
+  if (p && location.hash !== p) location.hash = p;
+}
+
+// ---------- level per bahasa + placement test 5 soal ----------
+let lvlState = null;
+function pickPlacement(langId, claim) {
+  const l = get(langId); if (!l) return [];
+  const ranges = { 1: [1, 2], 2: [3, 4], 3: [5, 6], 4: [7, 8] };
+  const grab = units => {
+    const out = [];
+    for (const un of units) {
+      const u = (l.units || []).find(x => x.id === 'u' + un);
+      if (!u) continue;
+      for (const les of u.ls) (les.e || []).forEach((e, i) => { if (e[0] === 'c' || e[0] === 'tf') out.push({ e, qid: `${les.id}.e${i}` }); });
+    }
+    return out;
+  };
+  let cands = grab(ranges[claim] || [1, 2]);
+  if (cands.length < 5) cands = cands.concat(grab([1, 2, 3, 4, 5, 6, 7, 8]));
+  const picked = [], used = new Set();
+  const step = Math.max(1, Math.floor(cands.length / 5));
+  for (let k = 0; k < 5 && picked.length < 5; k++) {
+    let idx = Math.min(k * step, cands.length - 1);
+    while (used.has(idx) && idx < cands.length - 1) idx++;
+    if (used.has(idx)) break;
+    used.add(idx); picked.push(cands[idx]);
+  }
+  return picked;
+}
+function openLevel(langId) {
+  const l = get(langId) || LANGMETA.find(m => m.id === langId);
+  if (!l) return;
+  lvlState = { lang: langId, claim: null, items: [], idx: 0, score: 0, answered: false };
+  $('#lvlTitle').textContent = u('lvlQ', l.n);
+  $('#lvlSub').textContent = u('lvlSub');
+  $('#lvlTest').hidden = true; $('#lvlResult').hidden = true;
+  $('#lvlSkip').hidden = true; $('#lvlGo').hidden = true;
+  const opts = $('#lvlOpts');
+  opts.innerHTML = [0, 1, 2, 3, 4].map(n => `<button class="opt" data-claim="${n}"><span class="lb">${n + 1}</span><span><b>${esc(lvlName(n))}</b><small>${u('lvlStartAt', START_UNIT[n])}</small></span></button>`).join('');
+  opts.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => {
+    if (!lvlState) return;
+    lvlState.claim = +b.dataset.claim;
+    opts.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b));
+    const go = $('#lvlGo');
+    go.hidden = false;
+    go.textContent = lvlState.claim === 0 ? `${u('begin')} · U${START_UNIT[0]}` : u('lvlTestGo');
+    $('#lvlSkip').hidden = lvlState.claim === 0;
+    sfxTap();
+  });
+  const d = $('#lvlDlg');
+  if (!d.open) d.showModal();
+}
+function finishLevel(langId, claim, score, level) {
+  S.level = S.level || {};
+  S.level[langId] = { claim, score, level, ts: Date.now() };
+  save();
+  const d = $('#lvlDlg'); if (d.open) d.close();
+  lvlState = null;
+  sfxOk();
+  if (get(langId)) langPage(langId); else route();
+}
+function startPlacement() {
+  if (!lvlState) return;
+  const items = pickPlacement(lvlState.lang, lvlState.claim);
+  if (items.length < 5) { finishLevel(lvlState.lang, lvlState.claim, -1, lvlState.claim); return; }
+  lvlState.items = items; lvlState.idx = 0; lvlState.score = 0;
+  $('#lvlOpts').innerHTML = ''; $('#lvlResult').hidden = true;
+  $('#lvlSkip').hidden = true; $('#lvlGo').hidden = true;
+  $('#lvlTest').hidden = false;
+  renderPlacementQ();
+}
+function renderPlacementQ() {
+  const st = lvlState; if (!st) return;
+  const it = st.items[st.idx]; if (!it) return finishPlacement();
+  const e = it.e;
+  st.answered = false;
+  $('#lvlProg').textContent = u('soalDari', st.idx + 1, 5) + ' · ' + lvlName(st.claim);
+  $('#lvlQ').textContent = T(e[1]);
+  $('#lvlWhy').textContent = '';
+  $('#lvlNext').hidden = true;
+  const box = $('#lvlAns');
+  let opts;
+  if (e[0] === 'tf') opts = [{ t: u('tTrue'), j: 1 }, { t: u('tFalse'), j: 0 }];
+  else opts = e[2].map((o, j) => ({ t: T(o), j }));
+  box.innerHTML = opts.map((o, oi) => `<button class="opt" data-pa="${o.j}"><span class="lb">${e[0] === 'tf' ? (o.j === 1 ? '✓' : '✕') : 'ABCD'[oi]}</span><span>${esc(o.t)}</span></button>`).join('');
+  box.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
+    if (st.answered || !lvlState) return;
+    st.answered = true;
+    const j = +b.dataset.pa;
+    const right = e[0] === 'tf' ? ((j === 1) === e[2]) : j === e[3];
+    const corrJ = e[0] === 'tf' ? (e[2] ? 1 : 0) : e[3];
+    box.querySelectorAll('[data-pa]').forEach(x => {
+      if (+x.dataset.pa === corrJ) x.classList.add('good');
+      else if (x === b) x.classList.add('bad');
+    });
+    if (right) { st.score++; sfxOk(); } else sfxNo();
+    $('#lvlWhy').textContent = `${u('pembahasan')} ${T(e[LEN[e[0]] - 1])}`;
+    const nx = $('#lvlNext');
+    nx.hidden = false;
+    nx.textContent = st.idx >= 4 ? u('hasil') : u('next');
+  });
+}
+function finishPlacement() {
+  const st = lvlState; if (!st) return;
+  const claim = st.claim, score = st.score;
+  let rec;
+  if (score >= 4) rec = claim;
+  else if (score === 3) rec = claim <= 1 ? 1 : claim - 1;
+  else if (score === 2) rec = claim <= 2 ? 1 : claim - 2;
+  else rec = 0;
+  rec = Math.max(0, Math.min(4, rec));
+  sfxFin();
+  $('#lvlTest').hidden = true;
+  const res = $('#lvlResult');
+  res.hidden = false;
+  res.innerHTML = `<div class="scorewrap"><div class="ring" style="--p:${score * 20}"><b>${score}/5</b><span>${u('persen')}</span></div>
+    <div class="scoreside"><p class="lead">${u('lvlScore', score, 5)}</p><p class="lead">${u('lvlClaimed', lvlName(claim))}</p><p class="lead"><b>${u('lvlRec', lvlName(rec))}</b></p></div></div>
+    <div style="margin-top:1.2rem"><button class="btn" id="lvlUseTest">${u('lvlUseTest')}</button> <button class="ghost-btn" id="lvlUseClaim">${u('lvlUseClaim')}</button> <button class="ghost-btn" id="lvlAgainB">${u('lvlAgain')}</button></div>`;
+  $('#lvlUseTest').onclick = () => finishLevel(st.lang, claim, score, rec);
+  $('#lvlUseClaim').onclick = () => finishLevel(st.lang, claim, score, claim);
+  $('#lvlAgainB').onclick = () => openLevel(st.lang);
 }
 
 let routeSeq = 0;
@@ -490,7 +709,13 @@ async function route() {
       if (seq !== routeSeq) return;
     }
     scrollTo(0, 0);
-    if (r === 'l') return langPage(a);
+    if (r === 'board') return boardPage();
+    if (r === 'l') {
+      const res = langPage(a);
+      const l = get(a);
+      if (l && myLevel(a) == null && !$('#lvlDlg').open) openLevel(a);
+      return res;
+    }
     if (r === 't') return lessonPage(a);
     if (r === 'p') return lessonPractice(a);
     if (r === 'f') return cardsPage(a);
@@ -504,15 +729,33 @@ document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { localSto
 if (themeMQ.addEventListener) themeMQ.addEventListener('change', () => { if ((localStorage.getItem('kc_theme') || 'system') === 'system') applyTheme(); });
 applyTheme();
 $('#snd').onclick = () => { localStorage.setItem('kc_snd', sndOn() ? '0' : '1'); applySnd(); if (sndOn()) sfxTap(); };
-$('#sync').onclick = () => { $('#ex').value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#msg').textContent = ''; $('#dlg').showModal(); };
-$('#cp').onclick = () => { navigator.clipboard.writeText($('#ex').value); $('#msg').textContent = u('copied'); };
+$('#sync').onclick = () => { $('#pname').value = S.name || ''; $('#ex').value = exportCode(); $('#msg').textContent = ''; $('#dlg').showModal(); };
+$('#sname').onclick = () => { S.name = ($('#pname').value || '').trim().slice(0, 24); save(); $('#ex').value = exportCode(); $('#msg').textContent = u('nameSaved'); sfxTap(); if (location.hash.startsWith('#/board')) boardPage(); };
+$('#cp').onclick = () => {
+  const doneCopy = () => { markSaved(); $('#msg').textContent = u('copied'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText($('#ex').value).then(doneCopy, () => { $('#ex').select(); doneCopy(); });
+  else { $('#ex').select(); doneCopy(); }
+};
 $('#imp').onclick = () => {
   try {
     const v = JSON.parse(decodeURIComponent(escape(atob($('#im').value.trim()))));
     if (typeof v.xp != 'number') throw 0;
-    S = migrate(v); save(); $('#dlg').close(); route();
+    S = migrate(v); save(); markSaved(); $('#dlg').close(); route();
   } catch (e) { $('#msg').textContent = u('bad'); }
 };
+$('#lvlGo').onclick = () => { if (!lvlState || lvlState.claim == null) return; if (lvlState.claim === 0) finishLevel(lvlState.lang, 0, -1, 0); else startPlacement(); };
+$('#lvlSkip').onclick = () => { if (lvlState && lvlState.claim != null) finishLevel(lvlState.lang, lvlState.claim, -1, lvlState.claim); };
+$('#lvlClose').onclick = () => { lvlState = null; $('#lvlDlg').close(); };
+$('#lvlNext').onclick = () => { if (!lvlState) return; lvlState.idx++; if (lvlState.idx >= 5) finishPlacement(); else renderPlacementQ(); };
+$('#exitCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#ex2').value); } catch (e) { }
+  markSaved(); sfxOk(); leaveTo();
+};
+$('#exitStay').onclick = () => { pendingLeave = null; $('#exitDlg').close(); };
+$('#exitGo').onclick = () => leaveTo();
+const brandEl = document.querySelector('.brand');
+if (brandEl) brandEl.addEventListener('click', ev => { if (isDirty()) { ev.preventDefault(); askExit('#/'); } });
+addEventListener('beforeunload', ev => { if (isDirty()) { ev.preventDefault(); ev.returnValue = ''; } });
 addEventListener('hashchange', route); route();
 // prefetch: arahkan kursor ke kartu bahasa → muat datanya lebih awal
 document.addEventListener('mouseover', e => {

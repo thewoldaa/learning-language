@@ -10,18 +10,20 @@ function cmp(id, got, want) {
   want = String(want).replace(/\n$/, '');
   if (got === want) pass++; else { fail++; fails.push(`${id}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); }
 }
-function runJs(code) {
+async function runJs(code) {
   const lines = [];
   const sandbox = { console: { log: (...a) => lines.push(a.map(x => x === undefined ? 'undefined' : String(x)).join(' ')) } };
   vm.runInNewContext(code, sandbox);
+  await new Promise(r => setTimeout(r, 80)); // beri kesempatan microtask (Promise/async) selesai
   return lines.join('\n');
 }
 function expOf(e) { return typeof e[3] === 'string' ? e[3] : e[3].any[0]; }
+(async () => {
 for (const l of LANGS) for (const u of l.units) for (const x of u.ls) for (let i = 0; i < x.e.length; i++) {
   const e = x.e[i]; if (e[0] !== 'out') continue;
   const id = `${x.id}.e${i}`;
   try {
-    if (l.id === 'js') cmp(id, runJs(e[2]), expOf(e));
+    if (l.id === 'js') cmp(id, await runJs(e[2]), expOf(e));
     else if (l.id === 'py') { const f = path.join(tmp, 's.py'); fs.writeFileSync(f, e[2]); cmp(id, execFileSync('python', [f], { encoding: 'utf8' }), expOf(e)); }
     else if (l.id === 'ts') { const f = path.join(tmp, 's.ts'); fs.writeFileSync(f, e[2]); cmp(id, execFileSync('node', [f], { encoding: 'utf8' }), expOf(e)); }
     else if (l.id === 'rs') { const f = path.join(tmp, 's.rs'), exe = path.join(tmp, 's.exe'); fs.writeFileSync(f, e[2]); execFileSync('rustc', [f, '-o', exe]); cmp(id, execFileSync(exe, [], { encoding: 'utf8' }), expOf(e)); }
@@ -37,3 +39,4 @@ for (const l of LANGS) for (const u of l.units) for (const x of u.ls) for (let i
 }
 console.log(`pass ${pass} fail ${fail}`);
 fails.forEach(f => console.log(' -', f));
+})();

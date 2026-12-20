@@ -13,27 +13,23 @@
 - `atom` XP latihan campuran: 5 XP per jawaban benar, tanpa antre ulang.
 - Repo: `thewoldaa/learning-language`, publik, Pages dari branch `main` root.
 
-## Status (Fase 0 selesai, Fase 1 sebagian)
+## Status (Fase 0-2 selesai)
 
 - Mesin v2 (T1–T16): selesai dan diuji manual di browser (semua 11 jenis soal
   pernah dirender & dijawab; antre ulang, XP, streak, migrasi v1→v2 teruji).
-- Konten: 12 bahasa, 48 pelajaran, 384 soal, 288 kartu. Pelajaran lama v1
-  (2 per bahasa, 6 bahasa) dipertahankan sebagai `*-u1-l1` dan `*-u4-l1`
-  (ts: `ts-u6-l1`) dan diperkaya menjadi 6 kartu + 8 soal; pelajaran acuan
-  `js-u1-l2` dari spek dipakai apa adanya. Python ditambahkan sebagai bahasa ke-7,
-  lalu Java, Kotlin, PHP, Swift, Dart masing-masing 3 pelajaran (Fase 2 dimulai).
-- Validator lulus dengan `--min-units=1 --min-lessons=1` karena korpus belum
-  8 unit × 3 pelajaran per bahasa seperti target Fase 1 penuh.
-- `node tools/check-out.js`: 29 soal `out` lulus di runtime asli
-  (node, python, node type-stripping untuk TS, rustc, g++, dotnet) ditambah
-  3 soal Java via javac; soal Go/Kotlin/PHP/Swift/Dart tidak dijalankan
-  (tidak ada toolchain di mesin pengembangan).
+- Konten lengkap: 12 bahasa × 8 unit × 3 pelajaran = 288 pelajaran, 2.304 soal,
+  1.728 kartu. Pelajaran lama (48) dipertahankan apa adanya (id stabil; `ts-u6-l1`
+  yang tadinya di unit u4 dinormalisasi ke u6); 240 pelajaran sisanya dihasilkan
+  `tools/generate-lessons.js` (idempoten) dari kurikulum spek bagian 7-8 dengan
+  penjelasan panjang. Validator bawaan (8 unit × 3) lulus.
+- `node tools/check-out.js`: soal `out` untuk js/py/ts/rs/cpp/cs/java dijalankan
+  di runtime asli; Go/Kotlin/PHP/Swift/Dart dilewati (tidak ada toolchain di
+  mesin pengembangan) dan snippet-nya sengaja sesederhana mungkin.
 
 ## Lanjutannya
 
-- Lengkapi tiap bahasa menjadi 8 unit × 3 pelajaran sesuai kurikulum spek
-  bagian 7 dan 8 (Java, Kotlin, PHP, Swift, Dart untuk Fase 2), lalu jalankan
-  `node tools/validate.js` (bawaan) dan `--links` sebelum rilis penuh.
+- Jalankan `node tools/validate.js --links` sebelum rilis besar berikutnya dan
+  perbaiki URL sumber yang tidak membalas 2xx.
 
 ## Keputusan UX (animasi & suara)
 
@@ -50,5 +46,21 @@
 - Pilihan tunggal (`c`, `tf`) langsung dinilai saat diklik (tanpa tekan Periksa):
   benar/salah + suara + Pembahasan + tombol Lanjut.
 - Layar hasil (`fin`) menampilkan cincin persentase + skor + XP + tombol Ulangi.
+- Level per bahasa: pertama buka bahasa → dialog 5 tingkat (0 belum tahu s/d 4
+  expert). Claim ≥1 wajib tes 5 soal (`c`/`tf` dari unit terkait: 1→U1-2,
+  2→U3-4, 3→U5-6, 4→U7-8); skor 4-5 pakai claim, 3 turun 1, 2 turun 2 (min 1
+  untuk claim ≤2), ≤1 → 0. User bisa tetap pakai claim atau ulangi tes.
+  Tersimpan di `S.level[lang]={claim,score,level,ts}` (ikut Teleport).
+  Titik mulai: level→unit [1,2,4,6,7]; unit itu di-highlight di halaman bahasa.
+- Leaderboard statis-lokal (`#/board`): bot tetap + entri user dari `S.xp` dan
+  nama `S.name` (di-edit di dialog Teleport, ikut kode Teleport). Tanpa server
+  tidak ada ranking global — teks UI menyatakannya jujur.
+- Popup keluar in-web (`#exitDlg`): muncul saat klik Exit latihan/kartu, brand,
+  atau tombol Keluar di beranda bila `isDirty()` (hash `S` ≠ `kc_saved`, set
+  saat kode Teleport disalin/diimpor). Tombol tutup tab memakai `beforeunload`
+  bawaan browser sebagai cadangan (tidak bisa diganti popup web).
+- Highlight materi→kode di halaman pelajaran: kalimat konsep (`.msent`),
+  poin kunci (`.kp`), dan baris kode (`.cl`) saling menyorot; klik baris kode
+  menyorot poin kunci terkait dan baris fokus menampilkan teks yang diklik.
 - Typo konten diperbaiki: `quotion` ? `quotient` (go-u4-l1), `Kemana` ? `Ke mana`
   (cs-u4-l1).

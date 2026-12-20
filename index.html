@@ -20,6 +20,7 @@
     <nav class="seg" id="seg" aria-label="Language"><button data-l="id">ID</button><button data-l="en">EN</button><button data-l="jp">JP</button></nav>
     <nav class="seg seg-th" aria-label="Theme"><button data-th="light" data-k="thLight" aria-label="Light theme"></button><button data-th="dark" data-k="thDark" aria-label="Dark theme"></button><button data-th="system" data-k="thAuto" aria-label="System theme"></button></nav>
     <button class="chip" id="snd" aria-label="Sound"></button>
+    <a class="chip" href="#/board" id="boardLink"></a>
     <button class="chip" id="sync" data-k="sync"></button>
   </div>
 </header>
@@ -27,6 +28,9 @@
 <dialog id="dlg">
   <h2 data-k="syncT"></h2>
   <p class="hint" data-k="syncP"></p>
+  <label for="pname" data-k="pname"></label>
+  <input class="in" id="pname" maxlength="24" autocomplete="off">
+  <button class="ghost-btn" id="sname" data-k="saveName"></button>
   <label for="ex" data-k="yc"></label>
   <textarea id="ex" readonly rows="4"></textarea>
   <button class="btn" id="cp" data-k="cp"></button>
@@ -35,6 +39,31 @@
   <button class="ghost-btn" id="imp" data-k="ld"></button>
   <p id="msg" class="hint"></p>
   <button class="ghost-btn" data-k="cl" onclick="this.closest('dialog').close()"></button>
+</dialog>
+<dialog id="lvlDlg">
+  <h2 id="lvlTitle"></h2>
+  <p class="hint" id="lvlSub"></p>
+  <div class="opts" id="lvlOpts"></div>
+  <div id="lvlTest" hidden>
+    <p class="pill soft" id="lvlProg"></p>
+    <h3 id="lvlQ" style="margin:.8rem 0"></h3>
+    <div class="opts" id="lvlAns"></div>
+    <p class="hint" id="lvlWhy" aria-live="polite"></p>
+    <button class="btn" id="lvlNext" hidden></button>
+  </div>
+  <div id="lvlResult" hidden></div>
+  <button class="btn" id="lvlGo" hidden></button>
+  <button class="ghost-btn" id="lvlSkip" data-k="lvlSkip"></button>
+  <button class="ghost-btn" id="lvlClose" data-k="cl"></button>
+</dialog>
+<dialog id="exitDlg">
+  <h2 data-k="exitT"></h2>
+  <p class="hint" data-k="exitP"></p>
+  <label for="ex2" data-k="yc"></label>
+  <textarea id="ex2" readonly rows="3"></textarea>
+  <button class="btn" id="exitCopy" data-k="exitCopy"></button>
+  <button class="ghost-btn" id="exitStay" data-k="exitStay"></button>
+  <button class="ghost-btn" id="exitGo" data-k="exitGo"></button>
 </dialog>
 <script src="data/core.js"></script>
 <script src="app.js"></script>

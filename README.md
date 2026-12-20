@@ -2,31 +2,35 @@
 
 ### **[Open the site: thewoldaa.github.io/learning-language](https://thewoldaa.github.io/learning-language/)**
 
-Learn programming languages in a tiny, fast static site. Short lessons, flashcards,
-and interactive practice with 11 question types, in 3 interface/material languages:
-**ID / EN / JP**.
+Learn programming languages in a tiny, fast static site. Long lessons from the
+very basics to expert topics, flashcards, and interactive practice with 11
+question types — in 3 interface/material languages: **ID / EN / JP**.
 
 [![Live site](https://img.shields.io/badge/live%20site-thewoldaa.github.io%2Flearning--language-E4562F)](https://thewoldaa.github.io/learning-language/)
 
 ## What's inside
 
 12 languages (JavaScript, TypeScript, Rust, C++, C#, Go, Python, Java, Kotlin, PHP,
-Swift, Dart) · 48 lessons · 384 questions · 288 flashcards.
+Swift, Dart) · 288 lessons (8 units × 3 per language) · 2,304 questions · 1,728 flashcards.
 
 | Language | Lessons | Questions | Cards |
 |---|---:|---:|---:|
-| JavaScript | 8 | 64 | 48 |
-| TypeScript | 4 | 32 | 24 |
-| Rust | 3 | 24 | 18 |
-| C++ | 4 | 32 | 24 |
-| C# | 4 | 32 | 24 |
-| Go | 4 | 32 | 24 |
-| Python | 6 | 48 | 36 |
-| Java | 3 | 24 | 18 |
-| Kotlin | 3 | 24 | 18 |
-| PHP | 3 | 24 | 18 |
-| Swift | 3 | 24 | 18 |
-| Dart | 3 | 24 | 18 |
+| JavaScript | 24 | 192 | 144 |
+| TypeScript | 24 | 192 | 144 |
+| Rust | 24 | 192 | 144 |
+| C++ | 24 | 192 | 144 |
+| C# | 24 | 192 | 144 |
+| Go | 24 | 192 | 144 |
+| Python | 24 | 192 | 144 |
+| Java | 24 | 192 | 144 |
+| Kotlin | 24 | 192 | 144 |
+| PHP | 24 | 192 | 144 |
+| Swift | 24 | 192 | 144 |
+| Dart | 24 | 192 | 144 |
+
+Each language follows the full path: basics → conditions & logic → loops →
+functions → collections & strings → structures & objects → errors/advanced →
+modules, tooling, and a mini project.
 
 Question types: multiple choice (`c`), true/false (`tf`), select-all (`ms`),
 build a line from tokens (`o`), order lines (`p`), fill in the blank (`f`),
@@ -35,7 +39,8 @@ match pairs (`m`), and write it yourself (`w`).
 
 Plus: XP, daily streak, retry queue for wrong answers, hints, mixed practice
 (10 questions from finished lessons), light/dark/system theme, 3 languages UI,
-and "Teleport" progress transfer (copy code → paste on another device).
+a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
+(copy code → paste on another device).
 
 ## Features
 
@@ -45,6 +50,15 @@ and "Teleport" progress transfer (copy code → paste on another device).
 - **3 languages** — every piece of prose is written `P('id | en | jp')`.
 - **11 question types** — with immediate right/wrong feedback, explanation,
   sound effects, and a score screen with a percentage ring.
+- **Skill level + placement test** — opening a language asks how well you know
+  it (5 levels). Picking Basic or above runs a 5-question test that verifies
+  your claim and sets your recommended starting unit (which is highlighted).
+- **Leaderboard** — local rankings by XP. Set your name in **Teleport** and it
+  shows on the board; the code carries name + XP to other devices.
+- **Save reminder** — leaving with unsaved (not copied) progress shows an
+  in-site popup with your Teleport code so progress is never lost.
+- **Click to focus** — clicking a material sentence, key point, or code line
+  highlights the matching part of the code example.
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).
@@ -61,6 +75,7 @@ data/core.js        P(), UI in 3 languages, LANGS=[], LANGMETA (home summary)
 data/<id>.js        one file per language: units[].ls[] holds lessons
 tools/validate.js   structure & content checker
 tools/check-out.js  runs `out` answers in the real runtime and compares
+tools/generate-lessons.js  fills any missing lessons (idempotent)
 docs/decisions.md   decisions & status
 learning-language-expansion-spec.md   build spec
 ```
@@ -72,8 +87,8 @@ learning-language-expansion-spec.md   build spec
 - `data/<id>.js` is loaded via a dynamic `<script>` when a route needs that
   language (`#/l/<id>`, `#/t/<id>`, `#/p/<id>`, `#/f/<id>`), then cached in
   memory. Hovering a language card prefetches it.
-- Data files are compacted (single-line JSON): total data 490 KB → 242 KB.
-- Initial load: ~78 KB raw / ~28 KB gzip (was ~566 KB).
+- Data files are compacted (single-line JSON).
+- Initial load stays light: language data is still fetched on demand only.
 
 ## Hosting (GitHub Pages, live)
 
@@ -101,16 +116,16 @@ not change after release.
 ## Validation
 
 ```bash
-node tools/validate.js --min-units=1 --min-lessons=1   # current (partial) corpus
-node tools/check-out.js                               # verify `out` answers
+node tools/validate.js        # full corpus check (8 units × 3 lessons)
+node tools/check-out.js       # verify `out` answers
 ```
 
 Language logo icons on the home page come from Simple Icons paths (CC0) and are
 embedded in `app.js` as `LANGICON`; their color is `currentColor` so they follow
 the theme.
 
-`--min-units`/`--min-lessons` are only for the partial corpus; a full Phase 1
-release uses the defaults (8 units, 3 lessons per unit). `check-out.js` needs
-real runtimes (node, python, rustc, g++, dotnet, javac); Go, Kotlin, PHP, Swift,
-and Dart questions are not runtime-verified because those toolchains aren't on
-the dev machine — their output snippets are kept as simple as possible.
+`check-out.js` needs real runtimes (node, python, rustc, g++, dotnet, javac);
+Go, Kotlin, PHP, Swift, and Dart questions are not runtime-verified because
+those toolchains aren't on the dev machine — their output snippets are kept
+as simple as possible. Missing lessons can be regenerated with
+`node tools/generate-lessons.js` (existing lesson ids are always preserved).
