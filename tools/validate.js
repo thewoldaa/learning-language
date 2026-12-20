@@ -153,6 +153,31 @@ try{
   }
 }catch(e){err('global','pustaka: '+e.message)}
 
+// UI: semua string 3 bahasa harus lengkap (3 bagian, jp berisi aksara Jepang), tanpa emoji
+try{
+  const UIv=vm.runInContext('UI',ctx);
+  for(const k of Object.keys(UIv)){
+    const v=UIv[k];
+    if(typeof v==='function'){
+      let r; try{r=v(1,2,3)}catch(e){err('UI.'+k,'fungsi gagal dipanggil: '+e.message);continue}
+      if(!isP(r))err('UI.'+k,'fungsi harus mengembalikan 3 string');else if(!JP.test(r[2]))err('UI.'+k,'bagian jp tanpa aksara Jepang');
+    } else if(Array.isArray(v)&&v.length&&Array.isArray(v[0])){
+      v.forEach((p,i)=>{if(!isP(p))err('UI.'+k+'['+i+']','harus P() lengkap');else if(!JP.test(p[2]))err('UI.'+k+'['+i+']','bagian jp tanpa aksara Jepang')});
+    } else if(!isP(v))err('UI.'+k,'harus P() lengkap');
+    else if(!JP.test(v[2]))err('UI.'+k,'bagian jp tanpa aksara Jepang');
+    if(EMO.test(JSON.stringify(v)))err('UI.'+k,'ditemukan emoji');
+  }
+}catch(e){err('global','UI: '+e.message)}
+
+// app.js: setiap kunci u('...') yang literal harus ada di UI (kecuali prefiks dinamis)
+try{
+  const appSrc=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+  const UIv=vm.runInContext('UI',ctx);
+  const seen=new Set();
+  for(const m of appSrc.matchAll(/\bu\('([A-Za-z0-9_]+)'/g)) seen.add(m[1]);
+  for(const k of seen){ if(k==='ach_')continue; if(!(k in UIv))err('app.js',`u('${k}') tidak ada di UI`); }
+}catch(e){err('global','app.js UI: '+e.message)}
+
 (async()=>{
   if(process.argv.includes('--links')){
     const urls=new Set();

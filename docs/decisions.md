@@ -137,3 +137,32 @@
   (`#/lib/<lang>`), dan di `#/lib` hub.
 - Validator: cek `LIBMETA`/`PKGMETA` cocok dengan isi file (baris nama,
   panjang k, jumlah path, base https), file harus ada.
+
+## Sistem belajar & ekosistem (profil, target harian, misi, pencapaian, ulasan, catatan, cari, sertifikat)
+
+- Permintaan: "tambah sistem belajar dan ekosistem yang lengkap". Semua state tetap di
+  localStorage `kalcode` v2 (tanpa server) — field baru ditambah di `defState()`:
+  `tot {ok,cards}`, `perfect`, `days {tgl:jumlah}`, `today {d,q,ok,c,l}`, `goal` (bawaan 20),
+  `ach {id:tgl}`, `notes {lessonId:teks}`, `bm {lessonId:tgl}`, `certs {lang:tgl}`,
+  `maxStreak`, `lastLang`.
+- Mesin: `xpLevel/xpNext` (XP_LV = 0/150/500/1200/3000 → 5 pita: Pemula…Master),
+  `ensureToday()` (reset harian), `bumpDay(n)` (heatmap), `checkAch()` (20 definisi di
+  `achDefs`, otomatis juga mengisi `certs` saat satu bahasa tuntas), `toast()` +
+  `achGot()` (notifikasi + `save()`). Semua aksi yang menambah XP juga mencatat
+  statistik harian (soal, benar, kartu, pelajaran) + `achGot(checkAch())`.
+- Halaman baru (rute di `route()`): `#/me` (profil: level XP, statistik, target harian,
+  misi harian, peta aktivitas 12 minggu, bahasa, 20 pencapaian), `#/rev` (ulasan: soal
+  yang pernah salah via `wrongItems()` + kartu jatuh tempo via `dueCards()` → `#/f/due`),
+  `#/notes` (catatan & penanda), `#/find` (cari judul pelajaran, kartu, perintah — semua
+  bahasa dimuat dulu), `#/cert` + `#/cert/<lang>` (sertifikat + tombol cetak, CSS print).
+- Beranda: kartu "Hari ini" (target harian + 3 misi + tautan cepat) muncul bila sudah
+  ada progres; header dapat tautan `#/me` (ikon profil) dan `#meLink`.
+- Pelajaran (`lessonPage`): bagian 6 "Catatan pelajaran ini" (textarea + Simpan) dan
+  tombol penanda di baris pil. `lessonPractice` menyimpan `S.lastLang`.
+- String 3 bahasa ada di `data/core.js` (blok `Object.assign(UI,{...})` kedua, ±120 kunci
+  baru: me*, goal*, quest*, ach_<id>[_d], rev*, note*, bm*, find*, cert*, xpLvName, ...).
+- CSS: blok baru di akhir `style.css` (toast, xpcard, goalbar, quests, heatmap `.hc.c0..c4`,
+  achgrid, today, notelist, cert, media print). Catatan: kelas heatmap memakai `.cN`
+  (bukan `.hN`) karena `.h2` sudah dipakai judul.
+- Validator tidak berubah (data pelajaran tidak diubah); `node tools/validate.js` tetap
+  12 | 96 | 288 | 2304 | 1728.

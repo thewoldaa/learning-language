@@ -69,6 +69,14 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
   118,579 API names — classes, functions, methods, types, operators — each
   linking to its official page) plus package indexes (`#/pkg/py` 971,316 PyPI
   names, `#/pkg/php` 483,571 Packagist names, `#/pkg/rs` 344,960 docs.rs crates).
+- **Learning system & ecosystem** — a profile page (`#/me`) with an XP level
+  (5 bands: Beginner → Master), best streak, a 12-week activity heatmap, a
+  daily goal (10/20/30/50 questions), 3 daily quests and 20 achievements
+  (toast on unlock); a Review page (`#/rev`) collecting wrong questions and
+  due flashcards; Notes & bookmarks on every lesson (saved per lesson);
+  global search (`#/find`) across lesson titles, cards and command glossary;
+  and a printable certificate (`#/cert`, `#/cert/<lang>`) for every completed
+  language. The home page shows a "Today" card (goal progress, quests, links).
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).
