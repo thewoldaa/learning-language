@@ -185,6 +185,7 @@ function lessonPage(id) {
   <section class="ready card-cta"><div><h2>${u('siapLatihan')}</h2><p>${u('siapText')}</p><p class="ready-meta">${(x.e || []).length} ${LI == 0 ? 'soal' : LI == 1 ? 'questions' : '問題'} · ${(x.k || []).length} ${u('cardsH')}</p></div><div class="readybtns"><a class="btn" href="#/p/${x.id}">${u('begin')}</a><a class="ghost-btn" href="#/f/${x.id}">${u('cardsH')}</a></div></section>
   </article>`;
   // Klik materi / poin kunci / baris kode → perjelas bagian kode yang dibahas.
+  // Pemetaan semantik: baris kode yang kata kuncinya paling cocok dengan teks yang diklik.
   const bar = $('#focusbar');
   const clearHl = () => app.querySelectorAll('.hl').forEach(el => el.classList.remove('hl'));
   const setBar = t => { if (bar) bar.textContent = t; };
@@ -195,20 +196,38 @@ function lessonPage(id) {
     if (li != null) { const ln = box.querySelector(`.cl[data-li="${li}"]`); if (ln) ln.classList.add('hl'); }
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+  const STOP = new Set('yang dan atau untuk dengan dari pada dalam adalah ini itu tidak akan bisa bila ketika saat setiap sebuah suatu the and for with from that this will can when each'.split(' '));
+  const toks = s => new Set((String(s).toLowerCase().match(/[a-z_][a-z0-9_]*/g) || []).filter(w => w.length >= 2 && !STOP.has(w)));
+  const codeLines = [...app.querySelectorAll('.cl')].map(el => ({ el, bi: +el.dataset.bi, li: +el.dataset.li, tk: toks(el.textContent || '') }));
+  function scoreParts(partTokens, lineTk) {
+    let sc = 0;
+    for (const p of partTokens) for (const t of p.tk) if (lineTk.has(t)) sc += p.w;
+    return sc;
+  }
+  function bestLine(parts) {
+    let best = null, bs = 0;
+    for (const ln of codeLines) {
+      const sc = scoreParts(parts, ln.tk);
+      if (sc > bs) { bs = sc; best = ln; }
+    }
+    return best;
+  }
   app.querySelectorAll('.msent').forEach(btn => btn.onclick = () => {
     const si = +btn.dataset.si;
     clearHl(); btn.classList.add('hl');
-    const bi = nb ? si % nb : 0;
-    hlCode(bi, si % (lineCounts[bi] || 1));
+    const hit = bestLine([{ tk: toks(sents[si] || ''), w: 1 }]);
+    if (hit) hlCode(hit.bi, hit.li); else hlCode(0, 0);
     setBar(sents[si]);
   });
   app.querySelectorAll('.kp').forEach(kp => {
     const act = () => {
-      const ki = +kp.dataset.ki;
       clearHl(); kp.classList.add('hl');
-      const bi = nb ? ki % nb : 0;
-      hlCode(bi, ki % (lineCounts[bi] || 1));
-      const dt = kp.querySelector('dt');
+      const dt = kp.querySelector('dt'), dd = kp.querySelector('dd');
+      const hit = bestLine([
+        { tk: toks(dt ? dt.textContent : ''), w: 1 },
+        { tk: toks(dd ? dd.textContent : ''), w: 2 },
+      ]);
+      if (hit) hlCode(hit.bi, hit.li); else hlCode(0, 0);
       setBar(dt ? dt.textContent : '');
     };
     kp.onclick = act;
@@ -217,8 +236,18 @@ function lessonPage(id) {
   app.querySelectorAll('.cl').forEach(ln => ln.onclick = () => {
     const bi = +ln.dataset.bi, li = +ln.dataset.li;
     clearHl(); hlCode(bi, li); ln.classList.add('hl');
-    const kps = app.querySelectorAll('.kp');
-    if (kps.length) { const k = kps[li % kps.length]; if (k) k.classList.add('hl'); }
+    const ttk = toks(ln.textContent || '');
+    let bestK = null, bs = 0;
+    app.querySelectorAll('.kp').forEach(k => {
+      const dt = k.querySelector('dt'), dd = k.querySelector('dd');
+      const sc = scoreParts([
+        { tk: toks(dt ? dt.textContent : ''), w: 1 },
+        { tk: toks(dd ? dd.textContent : ''), w: 2 },
+      ], ttk);
+      // scoreParts menghitung dari sisi teks; di sini ttk adalah himpunan baris, jadi pakai irisan langsung:
+      if (sc > bs) { bs = sc; bestK = k; }
+    });
+    if (bestK && bs > 0) bestK.classList.add('hl');
     setBar((ln.textContent || '').trim());
     sfxTap();
   });
