@@ -200,3 +200,23 @@
 - String baru di `data/core.js`: `exam*` (23 kunci) + `daily*` (13 kunci) + 3 achievement.
 - State: `S.exam`, `S.daily` (di `defState`/`migrate`, tetap `kalcode` v2).
 - CSS: `.exrules .exwrong .exok .exbad #examClock`.
+
+### Tambahan: Latihan kustom (#/build) + Riwayat (#/hist) + pintasan keyboard
+
+- **Latihan kustom** \`#/build\`: state lokal \`bdState = {lang, types:Set, unit, n}\`
+  (bukan bagian \`S\`). Pilihan: bahasa (\`<select>\`), 11 checkbox jenis soal
+  (\`UI.qtTypes\`), cakupan unit (\`<select>\`), jumlah 5/10/15/20/30.
+  \`bdPool(l, types, unit)\` mengumpulkan soal; penghitung \`buildReady(n)\`
+  atau \`buildPick\` bila kosong. Tombol \`#bdGo\` → \`runPractice(items, 'custom', ...)\`
+  (mode baru; backHref = \`#/build\`, hasil menampilkan tombol \`buildTitle\`).
+- **Riwayat** \`#/hist\`: \`S.hist\` array 60 entri terakhir
+  \`{m, l, ok, n, pct, d, ts}\` diisi di \`fin()\` untuk semua mode (kecuali total 0);
+  halaman menampilkan terbaru di atas + tombol hapus (\`S.hist=[]\`).
+  \`defState\`/\`migrate\` menerima \`hist\` (di \`slice(-60)\`).
+- **Pintasan keyboard**: \`pkKeyHandler\` (\`keydown\` global, dilepas di \`route()\`
+  dan \`fin()\`): \`1\`–\`4\`/\`5\` memilih opsi \`c/tf/ms\` (\`.opt[data-j]\`), \`Enter\` = \`#go\`
+  (Periksa/Lanjut). Diabaikan bila fokus di INPUT/TEXTAREA atau ada modifier.
+  Teks \`keysHint\` tampil di halaman \`#/build\`.
+- Tautan: hero beranda (\`#/build\`), \`todaynav\`, \`#/me\` (\`buildTitle\` + \`histTitle\`).
+- String baru \`data/core.js\`: \`build*\` (16) + \`hist*\` (6) + \`keysHint\`.
+- CSS: \`.bdrow .bdsel .bdtypes .bdtype .histlist .histrow .hwhen .hname\`.

@@ -20,11 +20,12 @@ function defState(o) {
   o.qt = (o.qt && typeof o.qt === 'object') ? o.qt : {};
   o.exam = (o.exam && typeof o.exam === 'object') ? o.exam : {};
   o.daily = (o.daily && typeof o.daily === 'object') ? o.daily : {};
+  o.hist = Array.isArray(o.hist) ? o.hist.slice(-60) : [];
   return o;
 }
 function migrate(S) {
   if (!S || typeof S !== 'object') S = {};
-  if (S.v === 2) return defState({ xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, tot: S.tot, perfect: S.perfect, days: S.days, today: S.today, goal: S.goal, ach: S.ach, notes: S.notes, bm: S.bm, certs: S.certs, maxStreak: S.maxStreak, lastLang: S.lastLang, qt: S.qt, exam: S.exam, daily: S.daily, v: 2 });
+  if (S.v === 2) return defState({ xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, tot: S.tot, perfect: S.perfect, days: S.days, today: S.today, goal: S.goal, ach: S.ach, notes: S.notes, bm: S.bm, certs: S.certs, maxStreak: S.maxStreak, lastLang: S.lastLang, qt: S.qt, exam: S.exam, daily: S.daily, hist: S.hist, v: 2 });
   const n = { v: 2, xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: {}, box: {}, wrong: {}, best: {}, name: '', level: {} };
   for (const id in OLD) OLD[id].forEach((lid, i) => { if (S.done && S.done[id + i]) n.done[lid] = 1; });
   for (const k in S.box || {}) { const m = k.match(/^([a-z]+)(\d+)\.(\d+)$/); if (m && OLD[m[1]] && OLD[m[1]][+m[2]]) n.box[`${OLD[m[1]][+m[2]]}.k${m[3]}`] = S.box[k]; }
@@ -203,12 +204,12 @@ function home() {
   const td = ensureToday();
   const gw = S.goal || 20;
   app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
-  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a><a class="ghost-btn" href="#/board">${u('board')}</a><a class="ghost-btn" href="#/lib">${u('libTitle')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
+  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a><a class="ghost-btn" href="#/build">${u('buildTitle')}</a><a class="ghost-btn" href="#/board">${u('board')}</a><a class="ghost-btn" href="#/lib">${u('libTitle')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
   ${anyDone ? `<section class="today card"><div class="todayhead"><h2>${u('todayTitle')}</h2><a class="ghost-btn" href="#/me">${u('meTitle')}</a></div>
     <div class="goaltxt"><b>${u('goalToday', td.q, gw)}</b>${td.q >= gw ? ` <span class="goalok">${u('goalReach')}</span>` : ''}</div>
     <div class="track"><div style="transform:scaleX(${Math.min(100, Math.round(td.q / gw * 100)) / 100})"></div></div>
     ${questList()}
-    <div class="todaynav"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a><a class="ghost-btn" href="#/notes">${u('notesTitle')}</a><a class="ghost-btn" href="#/find">${u('findTitle')}</a><a class="ghost-btn" href="#/cert">${u('certTitle')}</a><a class="ghost-btn" href="#/path">${u('pathTitle')}</a><a class="ghost-btn" href="#/exam">${u('examTitle')}</a><a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a>${cont ? `<a class="ghost-btn" href="#/l/${cont.id}">${u('continueLearn')} · ${cont.n}</a>` : ''}</div></section>` : ''}
+    <div class="todaynav"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a><a class="ghost-btn" href="#/notes">${u('notesTitle')}</a><a class="ghost-btn" href="#/find">${u('findTitle')}</a><a class="ghost-btn" href="#/cert">${u('certTitle')}</a><a class="ghost-btn" href="#/path">${u('pathTitle')}</a><a class="ghost-btn" href="#/exam">${u('examTitle')}</a><a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a><a class="ghost-btn" href="#/build">${u('buildTitle')}</a>${cont ? `<a class="ghost-btn" href="#/l/${cont.id}">${u('continueLearn')} · ${cont.n}</a>` : ''}</div></section>` : ''}
   <aside class="statgrid">
     <div class="statcard"><span>${u('streak')}</span><b class="orn flame">${FLAME}${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
     <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
@@ -510,6 +511,7 @@ const tipFor = t => ({ ms: 'tipMs', m: 'tipM', bug: 'tipBug', fix: 'tipFix', w: 
 
 let examTimerId = null;
 let examCleanup = null;
+let pkKeyHandler = null;
 const examLeftStr = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
 function runPractice(items, mode, meta) {
@@ -647,7 +649,7 @@ function runPractice(items, mode, meta) {
         whyPanel = `<div class="why ${right ? 'good' : 'bad'}" aria-live="polite"><p><b>${u('pembahasan')}</b> ${esc(T(e[LEN[e[0]] - 1]))}</p>${(!right && !choiceType) ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}${(!right && choiceType && e[0] === 'm') ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}</div>`;
       }
     }
-    const backHref = mode === 'lesson' ? `#/t/${meta.lessonId}` : isExam ? `#/exam/${meta.langId}` : isDaily ? '#/daily' : (meta.langId ? `#/l/${meta.langId}` : `#/`);
+    const backHref = mode === 'lesson' ? `#/t/${meta.lessonId}` : isExam ? `#/exam/${meta.langId}` : isDaily ? '#/daily' : mode === 'custom' ? '#/build' : (meta.langId ? `#/l/${meta.langId}` : `#/`);
     const qNo = mode === 'lesson' ? new Set(queue.slice(0, pos + 1).map(i => i.qid)).size : pos + 1;
     const qTotal = mode === 'lesson' ? totalUnique : queue.length;
     const statusTxt = done ? `<span class="qstatus ${right ? 'ok' : 'bad'}">${right ? u('benar') : u('kurang')}</span>` : '';
@@ -683,6 +685,26 @@ function runPractice(items, mode, meta) {
     const fi = $('#fi');
     if (fi) { fi.oninput = () => single = fi.value; fi.onkeydown = ev => ev.key === 'Enter' && !ev.shiftKey && $('#go').click(); if (!done) fi.focus(); }
     const xl = $('#exitLink'); if (xl) xl.onclick = ev => { if (isDirty()) { ev.preventDefault(); askExit(backHref); } };
+    // Pintasan papan tombol: 1–4 memilih jawaban (c/tf), Enter = Periksa/Lanjut.
+    if (pkKeyHandler) removeEventListener('keydown', pkKeyHandler);
+    pkKeyHandler = ev => {
+      const tgt = ev.target && ev.target.tagName;
+      if (tgt === 'INPUT' || tgt === 'TEXTAREA' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Enter') { const g = document.getElementById('go'); if (g) { ev.preventDefault(); g.click(); } return; }
+      if (done) return;
+      if (e[0] === 'c' || e[0] === 'tf') {
+        const n = parseInt(ev.key, 10);
+        if (!(n >= 1 && n <= 4)) return;
+        const opts = [...app.querySelectorAll('.opt[data-j]')];
+        if (n <= opts.length) { ev.preventDefault(); opts[n - 1].click(); }
+      } else if (e[0] === 'ms') {
+        const n = parseInt(ev.key, 10);
+        if (!(n >= 1 && n <= 5)) return;
+        const opts = [...app.querySelectorAll('.opt[data-j]')];
+        if (n <= opts.length) { ev.preventDefault(); opts[n - 1].click(); }
+      }
+    };
+    addEventListener('keydown', pkKeyHandler);
     $('#go').onclick = () => {
       if (done) { pos++; initState(queue[pos] || {}); if (pos < queue.length) draw(); else fin(); return; }
       if (!canCheck(e)) { draw(); return; }
@@ -722,9 +744,11 @@ function runPractice(items, mode, meta) {
     if (finished) return;
     finished = true;
     if (examTick) { clearInterval(examTick); examTick = null; }
+    if (pkKeyHandler) { removeEventListener('keydown', pkKeyHandler); pkKeyHandler = null; }
     tick(); sfxFin();
     const total = mode === 'lesson' ? totalUnique : items.length;
     const pct = total ? Math.round(firstOk / total * 100) : 0;
+    if (total) { S.hist.push({ m: mode, l: meta.langId || '', ok: firstOk, n: total, pct, d: day(), ts: Date.now() }); if (S.hist.length > 60) S.hist = S.hist.slice(-60); }
     if (isExam) {
       const passed = pct >= 70;
       const usedMs = Math.min(examEnd - examStart, Date.now() - examStart);
@@ -770,7 +794,7 @@ function runPractice(items, mode, meta) {
     } else {
       save(); chip();
       achGot(checkAch());
-      app.innerHTML = `<section class="fin">${ring}${goalBar()}<div style="margin-top:2rem"><a class="btn" href="#/">${u('all')}</a>${meta.langId ? `<a class="ghost-btn" href="#/l/${meta.langId}">${u('back', meta.langName || '')}</a>` : ''}</div></section>`;
+      app.innerHTML = `<section class="fin">${ring}${goalBar()}<div style="margin-top:2rem"><a class="btn" href="#/">${u('all')}</a>${meta.langId ? `<a class="ghost-btn" href="#/l/${meta.langId}">${u('back', meta.langName || '')}</a>` : ''}${mode === 'custom' ? ` <a class="ghost-btn" href="#/build">${u('buildTitle')}</a>` : ''}</div></section>`;
     }
   }
   if (queue.length) { initState(queue[0]); draw(); } else fin();
@@ -955,7 +979,7 @@ function mePage() {
   <ul class="langs">${(langsWith.length ? langsWith : LANGMETA).slice(0, 12).map(m => { const dc = doneCountMeta(m); return `<li><a href="#/l/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${esc(u('prog', dc, m.lc))}</span><div class="track"><div style="transform:scaleX(${dc / m.lc})"></div></div></div><em>${dc}/${m.lc}</em></a></li>`; }).join('')}</ul>
   ${achHtml()}
   ${qtHtml()}
-  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a> <a class="ghost-btn" href="#/exam">${u('examTitle')}</a> <a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a></p>`;
+  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a> <a class="ghost-btn" href="#/exam">${u('examTitle')}</a> <a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a> <a class="ghost-btn" href="#/build">${u('buildTitle')}</a> <a class="ghost-btn" href="#/hist">${u('histTitle')}</a></p>`;
   app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); sfxTap(); mePage(); });
 }
 function wrongItems(limit) {
@@ -1165,6 +1189,81 @@ function dailyPage() {
   const b = $('#dailyGo'); if (b) b.onclick = () => { const it = dailyItems(m.id); if (it.length) runPractice(it, 'daily', { langId: m.id, langName: m.n }); };
 }
 
+// ---------- Latihan kustom (#/build): pilih bahasa, jenis soal, cakupan unit, jumlah ----------
+const QT_ORDER = ['c', 'tf', 'ms', 'o', 'p', 'f', 'out', 'bug', 'fix', 'm', 'w'];
+let bdState = null;
+function bdLangId() {
+  const ids = LANGMETA.map(m => m.id);
+  if (bdState) return bdState.lang;
+  return (S.lastLang && ids.includes(S.lastLang)) ? S.lastLang : ids[0];
+}
+function bdPool(l, types, unit) {
+  const out = [];
+  for (const x of lessonsOf(l)) {
+    if (unit && !new RegExp('-u' + unit + '-').test(x.id)) continue;
+    (x.e || []).forEach((e, i) => { if (types.has(e[0])) out.push({ e, qid: `${x.id}.e${i}`, lid: x.id }); });
+  }
+  return out;
+}
+function buildPage() {
+  const ids = LANGMETA.map(m => m.id);
+  if (!bdState) bdState = { lang: bdLangId(), types: new Set(QT_ORDER), unit: '', n: 10 };
+  const l = get(bdState.lang) || get(bdLangId());
+  if (!l) return home();
+  const pool = bdPool(l, bdState.types, bdState.unit);
+  const ready = Math.min(bdState.n, pool.length);
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('buildTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('buildTitle')}</h1><p class="lead">${u('buildLead')}</p></div></header>
+  <section class="mcard"><h2>${u('buildTitle')}</h2>
+    <p class="bdrow"><label for="bdLang">${u('buildLang')}</label>
+      <select class="in bdsel" id="bdLang">${LANGMETA.map(m => `<option value="${m.id}"${m.id === l.id ? ' selected' : ''}>${esc(m.n)}</option>`).join('')}</select></p>
+    <p class="bdrow"><label>${u('buildTypes')}</label></p>
+    <div class="bdtypes">${QT_ORDER.map((t, i) => `<label class="bdtype"><input type="checkbox" data-t="${t}"${bdState.types.has(t) ? ' checked' : ''}> <span>${esc(T(UI.qtTypes[i]))}</span></label>`).join('')}</div>
+    <p class="glosmore"><button class="ghost-btn" id="bdAll">${u('buildAll')}</button> <button class="ghost-btn" id="bdClear">${u('buildClear')}</button></p>
+    <p class="bdrow"><label for="bdUnit">${u('buildScope')}</label>
+      <select class="in bdsel" id="bdUnit"><option value="">${u('buildAllUnits')}</option>${(l.units || []).map(un => `<option value="${un.id.replace('u', '')}"${bdState.unit === un.id.replace('u', '') ? ' selected' : ''}>${u('unit', un.id.replace('u', ''))} — ${esc(T(un.t))}</option>`).join('')}</select></p>
+    <p class="bdrow"><label for="bdCount">${u('buildCount')}</label>
+      <select class="in bdsel" id="bdCount">${[5, 10, 15, 20, 30].map(n => `<option value="${n}"${bdState.n === n ? ' selected' : ''}>${n}</option>`).join('')}</select></p>
+    <p class="hint" id="bdCountTxt" style="text-align:left">${ready ? esc(u('buildReady', ready)) : esc(u('buildPick'))}</p>
+    <p class="glosmore"><button class="btn" id="bdGo">${u('buildGo')}</button></p>
+    <p class="hint" style="text-align:left">${u('keysHint')}</p></section>
+  <p class="glosmore"><a class="ghost-btn" href="#/hist">${u('histTitle')}</a> <a class="ghost-btn" href="#/me">${u('meTitle')}</a></p>`;
+  const $l = $('#bdLang');
+  if ($l) $l.onchange = () => { bdState.lang = $l.value; bdState.unit = ''; route(); };
+  const $u = $('#bdUnit'); if ($u) $u.onchange = () => { bdState.unit = $u.value; buildPage(); };
+  const $c = $('#bdCount'); if ($c) $c.onchange = () => { bdState.n = +$c.value; buildPage(); };
+  app.querySelectorAll('.bdtype input').forEach(cb => cb.onchange = () => {
+    if (cb.checked) bdState.types.add(cb.dataset.t); else bdState.types.delete(cb.dataset.t);
+    buildPage();
+  });
+  const ba = $('#bdAll'); if (ba) ba.onclick = () => { bdState.types = new Set(QT_ORDER); buildPage(); };
+  const bc = $('#bdClear'); if (bc) bc.onclick = () => { bdState.types = new Set(); buildPage(); };
+  const go = $('#bdGo'); if (go) go.onclick = () => {
+    const items = shuf(bdPool(l, bdState.types, bdState.unit)).slice(0, bdState.n);
+    if (!items.length) { const t = $('#bdCountTxt'); if (t) t.textContent = u('buildNone'); return; }
+    runPractice(items, 'custom', { langId: l.id, langName: l.n });
+  };
+}
+
+// ---------- Riwayat sesi (#/hist) ----------
+function histPage() {
+  const hs = (S.hist || []).slice().reverse();
+  const modeName = m => m === 'lesson' ? u('les') : m === 'exam' ? u('examTitle') : m === 'daily' ? u('dailyTitle') : m === 'custom' ? u('buildTitle') : u('mix');
+  const lname = id => { const m = LANGMETA.find(x => x.id === id); return m ? m.n : ''; };
+  const row = h => {
+    const dt = new Date(h.ts || Date.now());
+    const hm = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    const ok = h.pct >= 70;
+    return `<li class="histrow"><span class="hwhen">${esc(h.d || '')} ${hm}</span><b>${esc(modeName(h.m))}</b><span class="hname">${esc(lname(h.l))}</span><em class="${ok ? 'exok' : ''}">${h.ok}/${h.n} · ${h.pct}%</em></li>`;
+  };
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('histTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('histTitle')}</h1><p class="lead">${u('histLead')}</p></div></header>
+  ${hs.length ? `<p class="pill soft">${esc(u('histCount', hs.length))}</p><ul class="histlist">${hs.map(row).join('')}</ul><p class="glosmore"><button class="ghost-btn" id="histClearBtn">${u('histClear')}</button></p>`
+    : `<p class="hint" style="text-align:left">${u('histEmpty')}</p>`}
+  <p class="glosmore"><a class="ghost-btn" href="#/build">${u('buildTitle')}</a> <a class="ghost-btn" href="#/me">${u('meTitle')}</a></p>`;
+  const hc = $('#histClearBtn'); if (hc) hc.onclick = () => { S.hist = []; save(); histPage(); };
+}
+
 // ---------- popup keluar (simpan kode Teleport dulu) ----------
 let pendingLeave = null;
 function askExit(href) {
@@ -1302,6 +1401,7 @@ let routeSeq = 0;
 async function route() {
   const seq = ++routeSeq;
   if (fcKeyHandler) { removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
+  if (pkKeyHandler) { removeEventListener('keydown', pkKeyHandler); pkKeyHandler = null; }
   if (examCleanup) { examCleanup(); examCleanup = null; }
   const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean); // ['l','js'] dst
   statics(); chip();
@@ -1323,6 +1423,7 @@ async function route() {
     else if (r === 'path' && a) need = a;
     else if (r === 'exam' && a) need = a;
     else if (r === 'daily') need = dailyLang().id;
+    else if (r === 'build') need = (bdState && bdState.lang) || (S.lastLang && LANGMETA.some(m => m.id === S.lastLang) ? S.lastLang : LANGMETA[0].id);
     let needs = [];
     if (need) needs = [need];
     else if (r === 'r') needs = [...new Set(Object.keys(S.done).map(langOfLesson).filter(Boolean))];
@@ -1345,6 +1446,8 @@ async function route() {
     if (r === 'path') return pathPage(a);
     if (r === 'exam') return examPage(a);
     if (r === 'daily') return dailyPage();
+    if (r === 'build') return buildPage();
+    if (r === 'hist') return histPage();
     if (r === 'l') {
       const res = langPage(a);
       const l = get(a);

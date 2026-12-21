@@ -335,3 +335,28 @@ Object.assign(UI,{
  ach_daily:P('Tantangan harian | Daily challenge | デイリーチャレンジ'),
  ach_daily_d:P('Selesaikan tantangan harian. | Finish a daily challenge. | デイリーチャレンジを完了します。')
 });
+
+// --- Latihan kustom (#/build) + riwayat aktivitas (#/hist) + pintasan keyboard ---
+Object.assign(UI,{
+ buildTitle:P('Latihan kustom | Custom practice | カスタム練習'),
+ buildLead:P('Racik latihanmu sendiri: pilih bahasa, jenis soal, cakupan unit, dan jumlah soal. | Build your own practice: pick a language, question types, unit scope, and how many questions. | 自分だけの練習を作ります：言語、問題タイプ、ユニット範囲、問題数を選びましょう。'),
+ buildLang:P('Pilih bahasa | Pick a language | 言語を選ぶ'),
+ buildTypes:P('Jenis soal | Question types | 問題タイプ'),
+ buildCount:P('Jumlah soal | Number of questions | 問題数'),
+ buildScope:P('Cakupan unit | Unit scope | ユニット範囲'),
+ buildAllUnits:P('Semua unit | All units | すべてのユニット'),
+ buildGo:P('Mulai latihan kustom | Start custom practice | カスタム練習を始める'),
+ buildNone:P('Tidak ada soal yang cocok dengan pilihanmu. Coba pilih jenis lain. | No questions match your choices. Try another type. | 選択に合う問題がありません。別のタイプを選んでください。'),
+ buildPick:P('Pilih minimal satu jenis soal. | Pick at least one question type. | 問題タイプを1つ以上選んでください。'),
+ buildReady:n=>[`${n} soal siap dikerjakan`,`${n} questions ready`,`${n}問を用意しました`],
+ buildAll:P('Pilih semua | Select all | すべて選択'),
+ buildClear:P('Kosongkan | Clear | クリア'),
+ buildOpen:P('Buka latihan kustom | Open custom practice | カスタム練習を開く'),
+ histTitle:P('Riwayat | History | 履歴'),
+ histLead:P('Semua sesi latihan yang pernah kamu selesaikan, terbaru di atas. | Every practice session you have finished, newest first. | これまでに完了したすべての練習セッションです（新しい順）。'),
+ histEmpty:P('Belum ada riwayat. Selesaikan satu latihan dulu. | No history yet. Finish one practice first. | 履歴はまだありません。まず練習を1つ完了しましょう。'),
+ histClear:P('Hapus riwayat | Clear history | 履歴を消す'),
+ histOpen:P('Buka riwayat | Open history | 履歴を開く'),
+ histCount:n=>[`${n} sesi`,`${n} sessions`,`${n}セッション`],
+ keysHint:P('Pintasan: tekan 1–4 untuk memilih jawaban, Enter untuk Periksa/Lanjut. | Shortcuts: press 1–4 to pick an answer, Enter to Check/Next. | ショートカット：1〜4で選択、Enterで確認・次へ。')
+});

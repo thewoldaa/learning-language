@@ -86,6 +86,14 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
 - **Daily challenge** (`#/daily`) — one language chosen from the date (same for
   everyone that day), 10 seeded questions, one attempt per day score tracked
   (`S.daily`); links from the home hero.
+- **Custom practice** (`#/build`) — pick a language, any subset of the 11
+  question types, a unit scope and a question count (5–30); the pool counter
+  shows how many questions match (`bdState`). Free-form practice, `mode
+  'custom'`.
+- **History** (`#/hist`) — the last 60 finished sessions (mode, language,
+  score, date/time) in `S.hist`; clear button.
+- **Keyboard shortcuts** — in a question: `1`–`4` (or 1–5) picks an answer
+  option, `Enter` = Check / Next.
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).

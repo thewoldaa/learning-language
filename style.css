@@ -357,3 +357,17 @@ dialog .opt small{display:block;color:var(--mu);font-size:.82rem;font-weight:400
 .exok{color:var(--grn)}
 .exbad{color:var(--er)}
 #examClock{font-variant-numeric:tabular-nums}
+
+/* ---- latihan kustom + riwayat ---- */
+.bdrow{display:flex;flex-direction:column;gap:.35rem;margin:.9rem 0 .2rem}
+.bdrow label{font-weight:700;font-size:.9rem}
+.bdsel{appearance:none;cursor:pointer}
+.bdtypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.3rem .8rem;margin-top:.3rem}
+.bdtype{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem;border:1px solid var(--ln);border-radius:.6rem;background:var(--card);font-size:.88rem;cursor:pointer}
+.bdtype input{width:1.05rem;height:1.05rem;accent-color:var(--ac);cursor:pointer}
+.histlist{list-style:none;display:grid;gap:.35rem;margin-top:.8rem}
+.histrow{display:flex;align-items:center;gap:.8rem;padding:.5rem .8rem;border:1px solid var(--ln);border-radius:.7rem;background:var(--card);font-size:.88rem}
+.hwhen{color:var(--mu);font-size:.78rem;font-variant-numeric:tabular-nums;flex:none}
+.histrow b{font-weight:600}
+.hname{color:var(--mu);font-size:.8rem;flex:1}
+.histrow em{font-style:normal;font-weight:700;font-size:.82rem;color:var(--mu)}
