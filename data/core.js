@@ -360,3 +360,44 @@ Object.assign(UI,{
  histCount:n=>[`${n} sesi`,`${n} sessions`,`${n}セッション`],
  keysHint:P('Pintasan: tekan 1–4 untuk memilih jawaban, Enter untuk Periksa/Lanjut. | Shortcuts: press 1–4 to pick an answer, Enter to Check/Next. | ショートカット：1〜4で選択、Enterで確認・次へ。')
 });
+
+// --- Pengaturan (#/set): tema, bahasa UI, suara, target harian, nama, data ---
+Object.assign(UI,{
+ setTitle:P('Pengaturan | Settings | 設定'),
+ setLead:P('Atur tampilan, suara, bahasa antarmuka, target harian, dan data belajarmu di satu tempat. | Set the look, sound, interface language, daily goal, and your learning data in one place. | 見た目・音・表示言語・デイリー目標・学習データをひとつの場所で設定します。'),
+ setLook:P('Tampilan | Appearance | 外観'),
+ setTheme:P('Tema | Theme | テーマ'),
+ setLang:P('Bahasa antarmuka | Interface language | 表示言語'),
+ setSound:P('Suara efek | Sound effects | 効果音'),
+ setLearn:P('Belajar | Learning | 学習'),
+ setData:P('Data | Data | データ'),
+ setDataLead:P('Kode Teleport memindahkan progres ke perangkat lain. Menghapus progres mengembalikan semuanya ke nol. | The Teleport code moves your progress to another device. Deleting progress sets everything back to zero. | テレポートコードで進行状況を別の端末へ移せます。進行状況を削除するとすべてゼロに戻ります。'),
+ setReset:P('Hapus semua progres | Reset all progress | すべての進行状況を削除'),
+ setResetQ:P('Yakin? Semua XP, pelajaran selesai, catatan, dan riwayat akan hilang. | Sure? All XP, finished lessons, notes and history will be gone. | 本当に？XP、完了したレッスン、メモ、履歴がすべて消えます。'),
+ setResetYes:P('Ya, hapus | Yes, delete | はい、削除'),
+ setResetNo:P('Batal | Cancel | キャンセル'),
+ setResetDone:P('Progres dihapus. | Progress cleared. | 進行状況を削除しました。'),
+ setAbout:P('Tentang | About | このサイトについて'),
+ setAboutText:P('Situs statis tanpa build step: 12 bahasa, 288 pelajaran, 2.304 soal, 1.728 kartu, dan pustaka 1,9 juta nama API. | A static site with no build step: 12 languages, 288 lessons, 2,304 questions, 1,728 cards, and a 1.9-million-name API library. | ビルド不要の静的サイト：12言語、288レッスン、2,304問、1,728カード、190万件のAPI名ライブラリ。'),
+ setOpen:P('Pengaturan | Settings | 設定'),
+ setYou:P('Progresmu sekarang | Your progress now | 現在の進捗')
+});
+
+// --- Statistik (#/stats): ringkasan sesi, per mode, per bahasa, 7 hari, ujian ---
+Object.assign(UI,{
+ statsTitle:P('Statistik | Statistics | 統計'),
+ statsLead:P('Ringkasan semua sesi latihan yang tercatat di riwayat, plus nilai ujian dan aktivitas 7 hari terakhir. | A summary of every practice session in your history, plus exam scores and the last 7 days of activity. | 履歴に記録されたすべての練習セッションのまとめと、試験の点数、直近7日の活動です。'),
+ statsSessions:P('Sesi selesai | Sessions finished | 完了したセッション'),
+ statsQs:P('Soal dijawab | Questions answered | 答えた問題'),
+ statsAvg:P('Rata-rata skor | Average score | 平均スコア'),
+ statsBest:P('Sesi terbaik | Best session | ベストセッション'),
+ statsByMode:P('Per mode | By mode | モード別'),
+ statsByLang:P('Per bahasa | By language | 言語別'),
+ statsDays:P('7 hari terakhir | Last 7 days | 直近7日'),
+ statsExam:P('Nilai ujian terbaik | Best exam scores | 試験の最高得点'),
+ statsEmpty:P('Belum ada sesi. Selesaikan satu latihan dulu. | No sessions yet. Finish one practice first. | セッションはまだありません。まず練習を1つ完了しましょう。'),
+ statsNone:P('Belum ada | None yet | まだなし'),
+ statsAvgOf:n=>['rata-rata '+n+'%','avg '+n+'%','平均 '+n+'%'],
+ statsSess:n=>[n+' sesi',n+' sessions',n+'セッション'],
+ statsOpen:P('Statistik | Statistics | 統計')
+});

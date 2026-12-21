@@ -220,3 +220,19 @@
 - Tautan: hero beranda (\`#/build\`), \`todaynav\`, \`#/me\` (\`buildTitle\` + \`histTitle\`).
 - String baru \`data/core.js\`: \`build*\` (16) + \`hist*\` (6) + \`keysHint\`.
 - CSS: \`.bdrow .bdsel .bdtypes .bdtype .histlist .histrow .hwhen .hname\`.
+
+### Tambahan: Pengaturan (#/set) + Statistik (#/stats)
+
+- **Pengaturan** `#/set` (chip baru di header, `data-k="setOpen"`): semua preferensi di satu
+  halaman — tema (`kc_theme`), bahasa UI (`kc_lang`), suara (`kc_snd`), target harian
+  (`S.goal`), nama leaderboard (`S.name`), tombol Teleport, dan "Hapus semua progres"
+  dua langkah (`#setResetBtn` → `#setResetBox` → `#setResetYes`: `S = migrate(null)`,
+  nama dipertahankan, `markSaved()`).
+- **Statistik** `#/stats`: dihitung dari `S.hist` (sesi, soal, rata-rata, sesi terbaik),
+  rekap per mode + per bahasa (`.qtlist`), grafik batang 7 hari dari `S.days`
+  (`.days7/.d7col/.d7bar`), dan nilai ujian terbaik per bahasa dari `S.exam`.
+  Tautan dari `#/me`, `#/hist`, `#/set`.
+- String baru `data/core.js`: `set*` (22) + `stats*` (14).
+- CSS: `.setrow .setseg .setname .days7 .d7col .d7bar .d7n .hday`.
+- Tidak ada state baru; semua memakai field yang sudah ada (`S.goal`, `S.name`, `S.hist`,
+  `S.exam`, `S.days`).

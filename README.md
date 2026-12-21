@@ -94,6 +94,12 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
   score, date/time) in `S.hist`; clear button.
 - **Keyboard shortcuts** — in a question: `1`–`4` (or 1–5) picks an answer
   option, `Enter` = Check / Next.
+- **Settings** (`#/set`, also a header chip) — theme, interface language,
+  sound, daily goal, leaderboard name, Teleport, and a two-step "reset all
+  progress" (keeps the name).
+- **Statistics** (`#/stats`) — totals from `S.hist` (sessions, questions,
+  average, best session), per-mode and per-language breakdowns, a 7-day bar
+  chart from `S.days`, and your best exam scores.
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).

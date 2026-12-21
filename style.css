@@ -371,3 +371,20 @@ dialog .opt small{display:block;color:var(--mu);font-size:.82rem;font-weight:400
 .histrow b{font-weight:600}
 .hname{color:var(--mu);font-size:.8rem;flex:1}
 .histrow em{font-style:normal;font-weight:700;font-size:.82rem;color:var(--mu)}
+
+/* ---- pengaturan ---- */
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid var(--ln)}
+.setrow:last-of-type{border-bottom:0}
+.setrow b{font-size:.92rem}
+.setseg button{min-width:52px;min-height:36px;padding:0 .6rem;font-size:.8rem}
+.setname{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.setname .in{max-width:16rem;min-height:44px}
+.setname .ghost-btn{min-height:44px;padding:0 1rem;margin-top:0}
+
+.hday{display:inline-block;margin-right:.6rem;color:var(--mu);font-size:.78rem;font-variant-numeric:tabular-nums}
+
+.days7{display:flex;align-items:flex-end;gap:.5rem;height:9rem;padding-top:1rem}
+.d7col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.25rem}
+.d7bar{display:block;width:100%;max-width:2.6rem;background:var(--ac);border-radius:.4rem .4rem 0 0;min-height:2px;opacity:.85}
+.d7n{font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
+.d7col em{font-style:normal;color:var(--mu);font-size:.72rem}

@@ -979,7 +979,7 @@ function mePage() {
   <ul class="langs">${(langsWith.length ? langsWith : LANGMETA).slice(0, 12).map(m => { const dc = doneCountMeta(m); return `<li><a href="#/l/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${esc(u('prog', dc, m.lc))}</span><div class="track"><div style="transform:scaleX(${dc / m.lc})"></div></div></div><em>${dc}/${m.lc}</em></a></li>`; }).join('')}</ul>
   ${achHtml()}
   ${qtHtml()}
-  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a> <a class="ghost-btn" href="#/exam">${u('examTitle')}</a> <a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a> <a class="ghost-btn" href="#/build">${u('buildTitle')}</a> <a class="ghost-btn" href="#/hist">${u('histTitle')}</a></p>`;
+  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a> <a class="ghost-btn" href="#/exam">${u('examTitle')}</a> <a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a> <a class="ghost-btn" href="#/build">${u('buildTitle')}</a> <a class="ghost-btn" href="#/hist">${u('histTitle')}</a> <a class="ghost-btn" href="#/stats">${u('statsTitle')}</a> <a class="ghost-btn" href="#/set">${u('setTitle')}</a></p>`;
   app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); sfxTap(); mePage(); });
 }
 function wrongItems(limit) {
@@ -1260,8 +1260,81 @@ function histPage() {
   <header class="lh"><div><h1>${u('histTitle')}</h1><p class="lead">${u('histLead')}</p></div></header>
   ${hs.length ? `<p class="pill soft">${esc(u('histCount', hs.length))}</p><ul class="histlist">${hs.map(row).join('')}</ul><p class="glosmore"><button class="ghost-btn" id="histClearBtn">${u('histClear')}</button></p>`
     : `<p class="hint" style="text-align:left">${u('histEmpty')}</p>`}
-  <p class="glosmore"><a class="ghost-btn" href="#/build">${u('buildTitle')}</a> <a class="ghost-btn" href="#/me">${u('meTitle')}</a></p>`;
+  <p class="glosmore"><a class="ghost-btn" href="#/build">${u('buildTitle')}</a> <a class="ghost-btn" href="#/stats">${u('statsTitle')}</a> <a class="ghost-btn" href="#/me">${u('meTitle')}</a></p>`;
   const hc = $('#histClearBtn'); if (hc) hc.onclick = () => { S.hist = []; save(); histPage(); };
+}
+
+// ---------- Statistik (#/stats): ringkasan dari S.hist + S.exam + S.days ----------
+function statsPage() {
+  const hs = S.hist || [];
+  const n = hs.length;
+  const qs = hs.reduce((a, h) => a + (h.n || 0), 0);
+  const avg = n ? Math.round(hs.reduce((a, h) => a + (h.pct || 0), 0) / n) : 0;
+  const best = n ? hs.reduce((a, h) => (h.pct || 0) > (a.pct || 0) ? h : a, hs[0]) : null;
+  const modeName = m => m === 'lesson' ? u('les') : m === 'exam' ? u('examTitle') : m === 'daily' ? u('dailyTitle') : m === 'custom' ? u('buildTitle') : u('mix');
+  const byMode = {};
+  for (const h of hs) { const k = h.m || 'mixed'; const o = byMode[k] || (byMode[k] = { n: 0, q: 0, pct: 0 }); o.n++; o.q += h.n || 0; o.pct += h.pct || 0; }
+  const byLang = {};
+  for (const h of hs) { if (!h.l) continue; const o = byLang[h.l] || (byLang[h.l] = { n: 0, q: 0, pct: 0 }); o.n++; o.q += h.n || 0; o.pct += h.pct || 0; }
+  const lname = id => { const m = LANGMETA.find(x => x.id === id); return m ? m.n : id; };
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const d = ago(i); days.push([d, S.days[d] || 0]); }
+  const dmax = Math.max(1, ...days.map(x => x[1]));
+  const exams = LANGMETA.filter(m => S.exam[m.id] && S.exam[m.id].best).sort((a, b) => S.exam[b.id].best - S.exam[a.id].best).slice(0, 12);
+  const bar = (label, n2, pct2) => `<li><div class="qthead"><b>${esc(label)}</b><em>${esc(u('statsSess', n2))} · ${pct2}%</em></div><div class="track"><div style="transform:scaleX(${Math.min(100, pct2) / 100})"></div></div></li>`;
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('statsTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('statsTitle')}</h1><p class="lead">${u('statsLead')}</p></div></header>
+  ${n ? `<aside class="statgrid">
+    <div class="statcard"><span>${u('statsSessions')}</span><b>${n}</b><em>${esc(u('statsSess', n))}</em></div>
+    <div class="statcard"><span>${u('statsQs')}</span><b>${qs}</b><em>${esc(u('statsAvgOf', avg))}</em></div>
+    <div class="statcard"><span>${u('statsAvg')}</span><b>${avg}%</b><em>${esc(u('statsAvgOf', avg))}</em></div>
+    <div class="statcard"><span>${u('statsBest')}</span><b>${best ? best.pct + '%' : '—'}</b><em>${best ? esc(modeName(best.m)) + ' · ' + esc(lname(best.l) || '') : ''}</em></div>
+  </aside>
+  <section class="mcard"><h2>${u('statsByMode')}</h2><ul class="qtlist">${Object.keys(byMode).sort((a, b) => byMode[b].n - byMode[a].n).map(k => bar(modeName(k), byMode[k].n, Math.round(byMode[k].pct / byMode[k].n))).join('')}</ul></section>
+  <section class="mcard"><h2>${u('statsByLang')}</h2><ul class="qtlist">${Object.keys(byLang).sort((a, b) => byLang[b].n - byLang[a].n).map(k => bar(lname(k), byLang[k].n, Math.round(byLang[k].pct / byLang[k].n))).join('')}</ul></section>` : `<p class="hint" style="text-align:left">${u('statsEmpty')}</p>`}
+  <section class="mcard"><h2>${u('statsDays')}</h2><div class="days7">${days.map(([d, v]) => `<div class="d7col"><span class="d7n">${v}</span><i class="d7bar" style="height:${Math.round(v / dmax * 100)}%"></i><em>${esc(d.slice(5))}</em></div>`).join('')}</div></section>
+  <section class="mcard"><h2>${u('statsExam')}</h2>${exams.length ? `<ul class="qtlist">${exams.map(m => `<li><div class="qthead"><b>${esc(m.n)}</b><em>${esc(u('examTries', S.exam[m.id].tries || 1))} · ${S.exam[m.id].best}%</em></div><div class="track"><div style="transform:scaleX(${Math.min(100, S.exam[m.id].best) / 100})"></div></div></li>`).join('')}</ul>` : `<p class="hint" style="text-align:left">${u('statsNone')}</p>`}</section>
+  <p class="glosmore"><a class="ghost-btn" href="#/hist">${u('histTitle')}</a> <a class="ghost-btn" href="#/me">${u('meTitle')}</a> <a class="ghost-btn" href="#/set">${u('setTitle')}</a></p>`;
+}
+
+// ---------- Pengaturan (#/set): tema, bahasa UI, suara, target harian, nama, reset ----------
+function setPage() {
+  const pref = localStorage.getItem('kc_theme') || 'system';
+  const snd = sndOn();
+  const lv = xpLevel(S.xp);
+  const doneN = Object.keys(S.done).length;
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('setTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('setTitle')}</h1><p class="lead">${u('setLead')}</p></div></header>
+  <section class="mcard"><h2>${u('setLook')}</h2>
+    <p class="setrow"><b>${u('setTheme')}</b><span class="seg setseg">${[['light', 'thLight'], ['dark', 'thDark'], ['system', 'thAuto']].map(([k, lab]) => `<button data-setth="${k}" class="${pref === k ? 'on' : ''}" aria-pressed="${pref === k}">${u(lab)}</button>`).join('')}</span></p>
+    <p class="setrow"><b>${u('setLang')}</b><span class="seg setseg">${CODES.map((c, i) => `<button data-setl="${c}" class="${LI === i ? 'on' : ''}" aria-pressed="${LI === i}">${c.toUpperCase()}</button>`).join('')}</span></p>
+    <p class="setrow"><b>${u('setSound')}</b><button class="ghost-btn" id="setSnd" aria-pressed="${snd}">${u(snd ? 'sndOn' : 'sndOff')}</button></p>
+  </section>
+  <section class="mcard"><h2>${u('setLearn')}</h2>
+    <p class="setrow"><b>${u('goalTitle')}</b><span class="goalset">${[10, 20, 30, 50].map(n => `<button class="ghost-btn${S.goal === n ? ' on' : ''}" data-setgoal="${n}">${n}</button>`).join('')}</span></p>
+    <p class="setrow"><b>${u('pname')}</b><span class="setname"><input class="in" id="setName" maxlength="24" autocomplete="off" value="${esc(S.name || '')}"><button class="ghost-btn" id="setNameBtn">${u('saveName')}</button></span></p>
+    <p class="hint" id="setMsg" style="text-align:left"></p>
+  </section>
+  <section class="mcard"><h2>${u('setData')}</h2><p class="hint" style="text-align:left">${u('setDataLead')}</p>
+    <p class="setrow"><b>${u('setYou')}</b><span class="hint">${S.xp} XP · ${esc(u('xpLvName', lv))} · ${esc(u('prog', doneN, LANGMETA.reduce((a, m) => a + m.lc, 0)))}</span></p>
+    <p class="glosmore"><button class="ghost-btn" id="setSync">${u('sync')}</button><button class="ghost-btn" id="setResetBtn">${u('setReset')}</button></p>
+    <div id="setResetBox" hidden><p class="hint" style="text-align:left">${u('setResetQ')}</p><p class="glosmore"><button class="btn" id="setResetYes">${u('setResetYes')}</button> <button class="ghost-btn" id="setResetNo">${u('setResetNo')}</button></p></div>
+  </section>
+  <section class="mcard"><h2>${u('setAbout')}</h2><p class="hint" style="text-align:left">${u('setAboutText')}</p></section>
+  <p class="glosmore"><a class="ghost-btn" href="#/me">${u('meTitle')}</a> <a class="ghost-btn" href="#/hist">${u('histTitle')}</a> <a class="ghost-btn" href="#/stats">${u('statsTitle')}</a> <a class="ghost-btn" href="#/build">${u('buildTitle')}</a></p>`;
+  app.querySelectorAll('[data-setth]').forEach(b => b.onclick = () => { localStorage.setItem('kc_theme', b.dataset.setth); applyTheme(); setPage(); });
+  app.querySelectorAll('[data-setl]').forEach(b => b.onclick = () => { LI = CODES.indexOf(b.dataset.setl); localStorage.setItem('kc_lang', b.dataset.setl); route(); });
+  app.querySelectorAll('[data-setgoal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.setgoal; save(); sfxTap(); setPage(); });
+  const sb = $('#setSnd'); if (sb) sb.onclick = () => { localStorage.setItem('kc_snd', sndOn() ? '0' : '1'); applySnd(); if (sndOn()) sfxTap(); setPage(); };
+  const nb = $('#setNameBtn'); if (nb) nb.onclick = () => { S.name = ($('#setName').value || '').trim().slice(0, 24); save(); $('#setMsg').textContent = u('nameSaved'); sfxTap(); };
+  const sy = $('#setSync'); if (sy) sy.onclick = () => $('#sync').click();
+  const rb = $('#setResetBtn'); if (rb) rb.onclick = () => { const b = $('#setResetBox'); if (b) b.hidden = false; };
+  const rn = $('#setResetNo'); if (rn) rn.onclick = () => { const b = $('#setResetBox'); if (b) b.hidden = true; };
+  const ry = $('#setResetYes'); if (ry) ry.onclick = () => {
+    const nm = S.name || '';
+    S = migrate(null); S.name = nm; save(); markSaved();
+    $('#setMsg').textContent = u('setResetDone'); setPage(); $('#setMsg').textContent = u('setResetDone');
+  };
 }
 
 // ---------- popup keluar (simpan kode Teleport dulu) ----------
@@ -1448,6 +1521,8 @@ async function route() {
     if (r === 'daily') return dailyPage();
     if (r === 'build') return buildPage();
     if (r === 'hist') return histPage();
+    if (r === 'set') return setPage();
+    if (r === 'stats') return statsPage();
     if (r === 'l') {
       const res = langPage(a);
       const l = get(a);
