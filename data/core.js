@@ -271,6 +271,18 @@ Object.assign(UI,{
  todayTitle:P('Hari ini | Today | 今日'),
  todayHint:P('Target harian dan misi hari ini ada di sini. | Your daily goal and quests for today are here. | 今日の目標とミッションはここにあります。'),
  meMore:P('Lainnya | More | その他'),
- seeAll:P('Lihat semua | See all | すべて見る')
+ seeAll:P('Lihat semua | See all | すべて見る'),
+ pathTitle:P('Jalur belajar | Learning path | 学習パス'),
+ pathLead:P('Urutan pelajaran tiap bahasa dari unit 1 sampai 8: lihat mana yang sudah tuntas, mana yang sedang kamu jalani, dan pelajaran berikutnya. | The lesson order for every language from unit 1 to 8: see what is finished, what you are on, and what comes next. | 各言語のユニット1から8までのレッスンの順序です。完了したもの、学習中のもの、次のレッスンを確認できます。'),
+ pathNext:P('Berikutnya | Next up | 次のレッスン'),
+ pathNone:P('Semua pelajaran bahasa ini sudah selesai. | All lessons in this language are done. | この言語のレッスンはすべて完了しました。'),
+ pathOpen:P('Buka jalur belajar | Open learning path | 学習パスを開く'),
+ pathTotal:(a,b)=>[`${a} dari ${b} pelajaran tuntas`,`${a} of ${b} lessons done`,`${b}レッスン中${a}完了`],
+ pathGo:P('Lanjutkan | Continue | 続ける'),
+ qtTitle:P('Penguasaan jenis soal | Question type mastery | 問題タイプの習熟度'),
+ qtLead:P('Persentase jawaban benar per jenis soal dari semua latihan yang sudah kamu kerjakan. | Percent correct per question type across all the practice you have done. | これまでの練習での問題タイプ別の正答率です。'),
+ qtNone:P('Belum ada data. Kerjakan beberapa soal dulu. | No data yet. Answer some questions first. | まだデータがありません。まず問題を解きましょう。'),
+ qtRow:(n,ok,a)=>[`${n} soal · ${ok} benar · ${a}%`,`${n} question${n===1?'':'s'} · ${ok} correct · ${a}%`,`${n}問 · ${ok}正解 · ${a}%`],
+ qtTypes:[P('Pilihan ganda | Multiple choice | 選択問題'),P('Benar atau salah | True or false | ○×問題'),P('Pilih semua yang benar | Select all | 複数選択'),P('Susun token | Build from tokens | トークン並べ替え'),P('Urutkan baris | Order the lines | 行の並べ替え'),P('Isi bagian kosong | Fill in the blank | 空欄補充'),P('Tebak keluaran | Predict the output | 出力予測'),P('Cari baris bermasalah | Find the bug | バグ探し'),P('Perbaiki baris | Fix the line | 行を修正'),P('Pasangkan | Match pairs | 対応づけ'),P('Tulis kode | Write the code | コードを書く')],
 });
 

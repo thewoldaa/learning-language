@@ -17,11 +17,12 @@ function defState(o) {
   o.certs = (o.certs && typeof o.certs === 'object') ? o.certs : {};
   if (typeof o.maxStreak !== 'number') o.maxStreak = o.streak || 0;
   if (typeof o.lastLang !== 'string') o.lastLang = '';
+  o.qt = (o.qt && typeof o.qt === 'object') ? o.qt : {};
   return o;
 }
 function migrate(S) {
   if (!S || typeof S !== 'object') S = {};
-  if (S.v === 2) return defState({ xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, tot: S.tot, perfect: S.perfect, days: S.days, today: S.today, goal: S.goal, ach: S.ach, notes: S.notes, bm: S.bm, certs: S.certs, maxStreak: S.maxStreak, lastLang: S.lastLang, v: 2 });
+  if (S.v === 2) return defState({ xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, tot: S.tot, perfect: S.perfect, days: S.days, today: S.today, goal: S.goal, ach: S.ach, notes: S.notes, bm: S.bm, certs: S.certs, maxStreak: S.maxStreak, lastLang: S.lastLang, qt: S.qt, v: 2 });
   const n = { v: 2, xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: {}, box: {}, wrong: {}, best: {}, name: '', level: {} };
   for (const id in OLD) OLD[id].forEach((lid, i) => { if (S.done && S.done[id + i]) n.done[lid] = 1; });
   for (const k in S.box || {}) { const m = k.match(/^([a-z]+)(\d+)\.(\d+)$/); if (m && OLD[m[1]] && OLD[m[1]][+m[2]]) n.box[`${OLD[m[1]][+m[2]]}.k${m[3]}`] = S.box[k]; }
@@ -202,7 +203,7 @@ function home() {
     <div class="goaltxt"><b>${u('goalToday', td.q, gw)}</b>${td.q >= gw ? ` <span class="goalok">${u('goalReach')}</span>` : ''}</div>
     <div class="track"><div style="transform:scaleX(${Math.min(100, Math.round(td.q / gw * 100)) / 100})"></div></div>
     ${questList()}
-    <div class="todaynav"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a><a class="ghost-btn" href="#/notes">${u('notesTitle')}</a><a class="ghost-btn" href="#/find">${u('findTitle')}</a><a class="ghost-btn" href="#/cert">${u('certTitle')}</a>${cont ? `<a class="ghost-btn" href="#/l/${cont.id}">${u('continueLearn')} · ${cont.n}</a>` : ''}</div></section>` : ''}
+    <div class="todaynav"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a><a class="ghost-btn" href="#/notes">${u('notesTitle')}</a><a class="ghost-btn" href="#/find">${u('findTitle')}</a><a class="ghost-btn" href="#/cert">${u('certTitle')}</a><a class="ghost-btn" href="#/path">${u('pathTitle')}</a>${cont ? `<a class="ghost-btn" href="#/l/${cont.id}">${u('continueLearn')} · ${cont.n}</a>` : ''}</div></section>` : ''}
   <aside class="statgrid">
     <div class="statcard"><span>${u('streak')}</span><b class="orn flame">${FLAME}${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
     <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
@@ -222,7 +223,7 @@ function langPage(id) {
   app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${l.n}</b></nav>
   <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${lv != null ? `<span class="pill">${esc(lvlName(lv))}</span><span class="pill soft">${u('lvlStartAt', startU)}</span>` : ''}${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
   <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p></div></header>
-  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <a class="ghost-btn" href="#/lib/${l.id}">${u('libTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
+  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/path/${l.id}">${u('pathTitle')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <a class="ghost-btn" href="#/lib/${l.id}">${u('libTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
   ${(l.units || []).map(un => {
     const uDone = un.ls.filter(x => S.done[x.id]).length;
     const uNo = parseInt(un.id.replace('u', ''), 10);
@@ -678,6 +679,8 @@ function runPractice(items, mode, meta) {
         st.counted = true;
         const td = ensureToday(); td.q++;
         if (right) { td.ok++; S.tot.ok = (S.tot.ok || 0) + 1; }
+        const qt = S.qt[cur.e[0]] || (S.qt[cur.e[0]] = { n: 0, ok: 0 });
+        qt.n++; if (right) qt.ok++;
         bumpDay(1);
         achGot(checkAch());
       }
@@ -890,7 +893,8 @@ function mePage() {
   <h2 class="h2">${u('meLangs')}</h2>
   <ul class="langs">${(langsWith.length ? langsWith : LANGMETA).slice(0, 12).map(m => { const dc = doneCountMeta(m); return `<li><a href="#/l/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${esc(u('prog', dc, m.lc))}</span><div class="track"><div style="transform:scaleX(${dc / m.lc})"></div></div></div><em>${dc}/${m.lc}</em></a></li>`; }).join('')}</ul>
   ${achHtml()}
-  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a></p>`;
+  ${qtHtml()}
+  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a></p>`;
   app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); sfxTap(); mePage(); });
 }
 function wrongItems(limit) {
@@ -991,6 +995,44 @@ function continueInfo() {
   if (!id) return null;
   const m = LANGMETA.find(x => x.id === id);
   return { id, n: m.n, d: doneCountMeta(m), lc: m.lc };
+}
+// Jalur belajar: urutan pelajaran 1 bahasa + "berikutnya" (pelajaran belum selesai pertama).
+function nextLessonOf(l) {
+  for (const un of (l.units || [])) for (const x of un.ls) if (!S.done[x.id]) return { lesson: x, unit: un };
+  return null;
+}
+function pathHub() {
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('pathTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('pathTitle')}</h1><p class="lead">${u('pathLead')}</p></div></header>
+  <ul class="langs">${LANGMETA.map(m => { const dc = doneCountMeta(m); return `<li><a href="#/path/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${esc(u('pathTotal', dc, m.lc))}</span><div class="track"><div style="transform:scaleX(${dc / m.lc})"></div></div></div><em>${dc}/${m.lc}</em></a></li>`; }).join('')}</ul>
+  <p class="glosmore"><a class="ghost-btn" href="#/me">${u('meTitle')}</a></p>`;
+}
+function pathPage(id) {
+  if (!id) return pathHub();
+  const l = get(id); if (!l) return home();
+  const nx = nextLessonOf(l);
+  const dc = doneCount(l);
+  const seq = lessonsOf(l);
+  let seen = 0;
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${u('pathTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${u('pathTitle')} · ${l.n}</h1><p class="lead">${u('pathLead')}</p></div></header>
+  <p class="pill soft">${esc(u('pathTotal', dc, seq.length))}</p>
+  ${nx ? `<section class="today card"><div class="todayhead"><h2>${u('pathNext')}</h2><a class="ghost-btn" href="#/t/${nx.lesson.id}">${u('pathGo')}</a></div>
+    <p class="lead" style="margin-top:.4rem"><b>${esc(T(nx.lesson.t))}</b> · ${u('unit', String(nx.unit.id).replace('u', ''))}</p></section>` : `<section class="today card"><p class="lead">${u('pathNone')}</p></section>`}
+  <ol class="pathlist">${seq.map((x, i) => {
+    const done = !!S.done[x.id];
+    const isNext = nx && nx.lesson.id === x.id;
+    return `<li class="pathrow${done ? ' done' : ''}${isNext ? ' next' : ''}"><a href="#/t/${x.id}"><span class="pnum">${i + 1}</span><b>${esc(T(x.t))}</b><span class="plvl">Lv ${x.lvl || 1}</span><em>${done ? u('fin') : isNext ? u('pathNext') : u('start')}</em></a></li>`;
+  }).join('')}</ol>
+  <p class="glosmore"><a class="ghost-btn" href="#/l/${l.id}">${l.n}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a></p>`;
+}
+// Penguasaan jenis soal (akurasi per tipe dari S.qt).
+function qtHtml() {
+  const order = ['c', 'tf', 'ms', 'o', 'p', 'f', 'out', 'bug', 'fix', 'm', 'w'];
+  const rows = order.map((t, i) => { const q = S.qt[t]; if (!q || !q.n) return null; const pct = Math.round(q.ok / q.n * 100); return { t, i, n: q.n, ok: q.ok, pct }; }).filter(Boolean);
+  if (!rows.length) return `<section class="mcard"><h2>${u('qtTitle')}</h2><p class="hint" style="text-align:left">${u('qtNone')}</p></section>`;
+  return `<section class="mcard"><h2>${u('qtTitle')}</h2><p class="hint" style="text-align:left">${u('qtLead')}</p>
+  <ul class="qtlist">${rows.map(r => `<li><div class="qthead"><b>${esc(T(UI.qtTypes[r.i]))}</b><em>${esc(u('qtRow', r.n, r.ok, r.pct))}</em></div><div class="track"><div style="transform:scaleX(${r.pct / 100})"></div></div></li>`).join('')}</ul></section>`;
 }
 
 // ---------- popup keluar (simpan kode Teleport dulu) ----------
@@ -1147,6 +1189,7 @@ async function route() {
     else if (r === 't' || r === 'p') need = langOfLesson(a);
     else if (r === 'f') need = LANGMETA.some(m => m.id === a) ? a : langOfLesson(a);
     else if (r === 'r') need = a || null; // null = semua bahasa yang sudah punya progres
+    else if (r === 'path' && a) need = a;
     let needs = [];
     if (need) needs = [need];
     else if (r === 'r') needs = [...new Set(Object.keys(S.done).map(langOfLesson).filter(Boolean))];
@@ -1166,6 +1209,7 @@ async function route() {
     if (r === 'notes') return notesPage();
     if (r === 'find') return findPage();
     if (r === 'cert') return certPage(a);
+    if (r === 'path') return pathPage(a);
     if (r === 'l') {
       const res = langPage(a);
       const l = get(a);

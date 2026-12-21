@@ -166,3 +166,15 @@
   (bukan `.hN`) karena `.h2` sudah dipakai judul.
 - Validator tidak berubah (data pelajaran tidak diubah); `node tools/validate.js` tetap
   12 | 96 | 288 | 2304 | 1728.
+
+### Tambahan: Jalur belajar (#/path) + penguasaan jenis soal (S.qt)
+
+- `#/path` = daftar 12 bahasa dengan bilah progres; `#/path/<lang>` = 24 pelajaran
+  berurutan bernomor + kartu "Berikutnya" (`nextLessonOf()` = pelajaran belum selesai
+  pertama) dan baris `.pathrow.next` disorot. Tautan dari hero halaman bahasa, kartu
+  "Hari ini" di beranda, dan bagian bawah `#/me`.
+- `S.qt = {tipe: {n, ok}}` diisi di `runPractice` saat `st.counted` (sekali per soal):
+  `qt.n++`, kalau benar `qt.ok++`. Ditampilkan di `#/me` sebagai `qtHtml()`
+  ("Penguasaan jenis soal", 11 jenis, urutan `UI.qtTypes`). Baris: "N soal · X benar · Y%".
+- String baru di `data/core.js`: `path*`, `qt*` (qtTypes = 11 label 3 bahasa).
+- CSS: `.pathlist/.pathrow/.pnum/.plvl/.qtlist/.qthead`.

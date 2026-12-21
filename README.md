@@ -77,6 +77,8 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
   global search (`#/find`) across lesson titles, cards and command glossary;
   and a printable certificate (`#/cert`, `#/cert/<lang>`) for every completed
   language. The home page shows a "Today" card (goal progress, quests, links).
+  A learning path page (`#/path`, `#/path/<lang>`) shows the lesson sequence
+  with "next up"; the profile also has question-type mastery (`S.qt`).
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).

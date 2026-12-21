@@ -332,3 +332,19 @@ dialog .opt small{display:block;color:var(--mu);font-size:.82rem;font-weight:400
 .certbtns{margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap}
 @media(max-width:768px){.achgrid{grid-template-columns:1fr}}
 @media print{.top,#app>.crumbs,.certbtns,.glosmore{display:none!important}main{padding:0}}
+
+/* ---- jalur belajar + penguasaan jenis soal ---- */
+.pathlist{list-style:none;display:grid;gap:.4rem;margin-top:1rem}
+.pathrow a{display:flex;align-items:center;gap:.8rem;padding:.6rem .8rem;border:1px solid var(--ln);border-radius:.7rem;background:var(--card)}
+.pathrow a:hover{border-color:var(--ac)}
+.pathrow.done a{background:var(--grnbg);border-color:var(--grnln)}
+.pathrow.next a{outline:2px solid var(--ac);outline-offset:-2px}
+.pnum{flex:none;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:.5rem;background:var(--soft);border:1px solid var(--ln);font:700 .78rem Outfit,sans-serif}
+.pathrow b{flex:1;font-weight:600;font-size:.95rem}
+.plvl{color:var(--mu);font-size:.78rem}
+.pathrow em{font-style:normal;font-size:.78rem;font-weight:700;color:var(--mu)}
+.pathrow.done em{color:var(--grn)}
+.pathrow.next em{color:var(--ac2)}
+.qtlist{list-style:none;display:grid;gap:.6rem;margin-top:.6rem}
+.qthead{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;font-size:.88rem}
+.qthead em{font-style:normal;color:var(--mu);font-size:.8rem}
