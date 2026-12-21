@@ -18,11 +18,13 @@ function defState(o) {
   if (typeof o.maxStreak !== 'number') o.maxStreak = o.streak || 0;
   if (typeof o.lastLang !== 'string') o.lastLang = '';
   o.qt = (o.qt && typeof o.qt === 'object') ? o.qt : {};
+  o.exam = (o.exam && typeof o.exam === 'object') ? o.exam : {};
+  o.daily = (o.daily && typeof o.daily === 'object') ? o.daily : {};
   return o;
 }
 function migrate(S) {
   if (!S || typeof S !== 'object') S = {};
-  if (S.v === 2) return defState({ xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, tot: S.tot, perfect: S.perfect, days: S.days, today: S.today, goal: S.goal, ach: S.ach, notes: S.notes, bm: S.bm, certs: S.certs, maxStreak: S.maxStreak, lastLang: S.lastLang, qt: S.qt, v: 2 });
+  if (S.v === 2) return defState({ xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: S.done || {}, box: S.box || {}, wrong: S.wrong || {}, best: S.best || {}, name: typeof S.name === 'string' ? S.name : '', level: (S.level && typeof S.level === 'object') ? S.level : {}, tot: S.tot, perfect: S.perfect, days: S.days, today: S.today, goal: S.goal, ach: S.ach, notes: S.notes, bm: S.bm, certs: S.certs, maxStreak: S.maxStreak, lastLang: S.lastLang, qt: S.qt, exam: S.exam, daily: S.daily, v: 2 });
   const n = { v: 2, xp: S.xp || 0, streak: S.streak || 0, last: S.last || '', done: {}, box: {}, wrong: {}, best: {}, name: '', level: {} };
   for (const id in OLD) OLD[id].forEach((lid, i) => { if (S.done && S.done[id + i]) n.done[lid] = 1; });
   for (const k in S.box || {}) { const m = k.match(/^([a-z]+)(\d+)\.(\d+)$/); if (m && OLD[m[1]] && OLD[m[1]][+m[2]]) n.box[`${OLD[m[1]][+m[2]]}.k${m[3]}`] = S.box[k]; }
@@ -90,6 +92,9 @@ const achDefs = [
   ['right100', () => (S.tot.ok || 0) >= 100],
   ['note', () => Object.keys(S.notes).length >= 1],
   ['bm', () => Object.keys(S.bm).length >= 1],
+  ['exam', () => LANGMETA.some(m => S.exam[m.id] && S.exam[m.id].best >= 70)],
+  ['exam90', () => LANGMETA.some(m => S.exam[m.id] && S.exam[m.id].best >= 90)],
+  ['daily', () => !!(S.daily && S.daily.d === day() && S.daily.ok >= 5)],
 ];
 function checkAch() {
   const got = [];
@@ -198,12 +203,12 @@ function home() {
   const td = ensureToday();
   const gw = S.goal || 20;
   app.innerHTML = `<section class="hero"><p class="eyebrow">${u('tag')}</p><h1>${u('h1a')}<span>${u('h1b')}</span></h1><p class="lead">${u('lead')}</p>
-  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/board">${u('board')}</a><a class="ghost-btn" href="#/lib">${u('libTitle')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
+  <div class="herocta">${anyDone ? `<a class="btn" href="#/r">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`}<a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a><a class="ghost-btn" href="#/board">${u('board')}</a><a class="ghost-btn" href="#/lib">${u('libTitle')}</a><button class="ghost-btn" id="homeExit">${u('exit')}</button></div></section>
   ${anyDone ? `<section class="today card"><div class="todayhead"><h2>${u('todayTitle')}</h2><a class="ghost-btn" href="#/me">${u('meTitle')}</a></div>
     <div class="goaltxt"><b>${u('goalToday', td.q, gw)}</b>${td.q >= gw ? ` <span class="goalok">${u('goalReach')}</span>` : ''}</div>
     <div class="track"><div style="transform:scaleX(${Math.min(100, Math.round(td.q / gw * 100)) / 100})"></div></div>
     ${questList()}
-    <div class="todaynav"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a><a class="ghost-btn" href="#/notes">${u('notesTitle')}</a><a class="ghost-btn" href="#/find">${u('findTitle')}</a><a class="ghost-btn" href="#/cert">${u('certTitle')}</a><a class="ghost-btn" href="#/path">${u('pathTitle')}</a>${cont ? `<a class="ghost-btn" href="#/l/${cont.id}">${u('continueLearn')} · ${cont.n}</a>` : ''}</div></section>` : ''}
+    <div class="todaynav"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a><a class="ghost-btn" href="#/notes">${u('notesTitle')}</a><a class="ghost-btn" href="#/find">${u('findTitle')}</a><a class="ghost-btn" href="#/cert">${u('certTitle')}</a><a class="ghost-btn" href="#/path">${u('pathTitle')}</a><a class="ghost-btn" href="#/exam">${u('examTitle')}</a><a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a>${cont ? `<a class="ghost-btn" href="#/l/${cont.id}">${u('continueLearn')} · ${cont.n}</a>` : ''}</div></section>` : ''}
   <aside class="statgrid">
     <div class="statcard"><span>${u('streak')}</span><b class="orn flame">${FLAME}${alive() ? S.streak : 0}</b><em>${u('days', alive() ? S.streak : 0)}</em></div>
     <div class="statcard"><span>XP</span><b>${S.xp}</b><em>${esc(u('prog', Object.keys(S.done).length, totalLessons))}</em></div>
@@ -223,7 +228,7 @@ function langPage(id) {
   app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${l.n}</b></nav>
   <div class="pills"><span class="pill">${l.n}</span><span class="pill soft">${u('prog', dc, ls.length)}</span>${lv != null ? `<span class="pill">${esc(lvlName(lv))}</span><span class="pill soft">${u('lvlStartAt', startU)}</span>` : ''}${hasDone ? `<span class="pill soft">${u('mixD')}</span>` : ''}</div>
   <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${l.n}</h1><p class="lead">${T(l.d)}</p></div></header>
-  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/path/${l.id}">${u('pathTitle')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <a class="ghost-btn" href="#/lib/${l.id}">${u('libTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
+  <div class="herocta">${lv != null && firstStart ? `<a class="btn" href="#/t/${firstStart.id}">${u('begin')} · U${startU}</a>` : ''}${hasDone ? `<a class="btn" href="#/r/${l.id}">${u('mix')}</a>` : `<span class="hintpill">${u('mixNone')}</span>`} <a class="ghost-btn" href="#/f/${l.id}">${u('cardsH')}</a> <a class="ghost-btn" href="#/path/${l.id}">${u('pathTitle')}</a> <a class="ghost-btn" href="#/exam/${l.id}">${u('examTitle')}</a> <a class="ghost-btn" href="#/g/${l.id}">${u('glosTitle')}</a> <a class="ghost-btn" href="#/b/${l.id}">${u('primerTitle')}</a> <a class="ghost-btn" href="#/lib/${l.id}">${u('libTitle')}</a> <button class="ghost-btn" id="lvlBtn">${u('lvlChange')}</button></div>
   ${(l.units || []).map(un => {
     const uDone = un.ls.filter(x => S.done[x.id]).length;
     const uNo = parseInt(un.id.replace('u', ''), 10);
@@ -503,6 +508,10 @@ function correctDisplay(e) {
 }
 const tipFor = t => ({ ms: 'tipMs', m: 'tipM', bug: 'tipBug', fix: 'tipFix', w: 'tipW', p: 'tipP', out: 'tipOut', o: 'tipO', f: 'tipF' }[t]);
 
+let examTimerId = null;
+let examCleanup = null;
+const examLeftStr = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+
 function runPractice(items, mode, meta) {
   // items: [{e, qid, lid, isRetry}]
   let queue = [...items], pos = 0, gained = 0, firstOk = 0;
@@ -512,6 +521,23 @@ function runPractice(items, mode, meta) {
   let cur = null, done = false, right = false;
   let sel = -1, tfSel = null, msSel = new Set(), tk = [], pool = [], vals = [], single = '', bugSel = 0;
   let mLeft = -1, mMatched = new Set(), mMistakes = 0, mBad = null, mRightOrder = [], hintShown = false;
+  const isExam = mode === 'exam';
+  const isDaily = mode === 'daily';
+  const examStart = Date.now();
+  let examEnd = isExam ? examStart + 15 * 60000 : 0;
+  const examWrong = [];
+  let finished = false;
+  let examTick = null, examTimeUpFlag = false;
+  if (isExam) {
+    examTick = setInterval(() => {
+      if (finished) return;
+      const el = document.getElementById('examClock');
+      if (el) el.textContent = u('examTime') + ' ' + examLeftStr(examEnd - Date.now());
+      if (Date.now() >= examEnd) { examTimeUpFlag = true; clearInterval(examTick); examTick = null; fin(); }
+    }, 500);
+    examTimerId = examTick;
+    examCleanup = () => { if (examTick) { clearInterval(examTick); examTick = null; } examTimerId = null; };
+  }
 
   function initState(item) {
     const e = item.e; done = false; right = false; hintShown = false;
@@ -603,7 +629,7 @@ function runPractice(items, mode, meta) {
       b += `<div class="match"><div>${e[2].map((p, i) => `<button class="opt${mLeft === i ? ' on' : ''}${mMatched.has(i) ? ' done' : ''}${done && mMatched.has(i) ? ' good' : ''}${mBad && mBad[0] === i ? ' bad' : ''}" data-l="${i}">${esc(T(p[0]))}</button>`).join('')}</div><div>${mRightOrder.map(j => `<button class="opt${mRightOrder.indexOf(j) === (mBad ? mBad[1] : -1) && mBad ? ' bad' : ''}${mMatched.has(j) ? ' done' : ''}${done && mMatched.has(j) ? ' good' : ''}" data-r2="${j}">${esc(T(e[2][j][1]))}</button>`).join('')}</div></div>${mBad ? `<p class="hint" style="text-align:left;color:var(--er)">${u('pairBad')}</p>` : ''}${done && right ? `<p class="hint" style="text-align:left;color:var(--grn)">${u('pairsOk')}</p>` : ''}`;
     }
     const opt = optOf(e);
-    if (opt.hint && !done) b += hintShown ? `<p class="hinttext">${esc(T(opt.hint))}</p>` : `<button class="hintbtn" id="hintb">${u('hint')}</button>`;
+    if (opt.hint && !done && !isExam) b += hintShown ? `<p class="hinttext">${esc(T(opt.hint))}</p>` : `<button class="hintbtn" id="hintb">${u('hint')}</button>`;
     return b;
   }
 
@@ -616,15 +642,18 @@ function runPractice(items, mode, meta) {
     if (done) {
       msg = `${right ? u('ok') : u('no')}`;
       if (showRetryOnce && !right && mode === 'lesson') msg += ` ${u('retry')}`;
-      const choiceType = ['c', 'tf', 'ms', 'm'].includes(e[0]);
-      whyPanel = `<div class="why ${right ? 'good' : 'bad'}" aria-live="polite"><p><b>${u('pembahasan')}</b> ${esc(T(e[LEN[e[0]] - 1]))}</p>${(!right && !choiceType) ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}${(!right && choiceType && e[0] === 'm') ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}</div>`;
+      if (!isExam) {
+        const choiceType = ['c', 'tf', 'ms', 'm'].includes(e[0]);
+        whyPanel = `<div class="why ${right ? 'good' : 'bad'}" aria-live="polite"><p><b>${u('pembahasan')}</b> ${esc(T(e[LEN[e[0]] - 1]))}</p>${(!right && !choiceType) ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}${(!right && choiceType && e[0] === 'm') ? `<p class="anslabel">${u('ans')}</p><pre class="anscode">${esc(correctDisplay(e))}</pre>` : ''}</div>`;
+      }
     }
-    const backHref = mode === 'lesson' ? `#/t/${meta.lessonId}` : (meta.langId ? `#/l/${meta.langId}` : `#/`);
+    const backHref = mode === 'lesson' ? `#/t/${meta.lessonId}` : isExam ? `#/exam/${meta.langId}` : isDaily ? '#/daily' : (meta.langId ? `#/l/${meta.langId}` : `#/`);
     const qNo = mode === 'lesson' ? new Set(queue.slice(0, pos + 1).map(i => i.qid)).size : pos + 1;
     const qTotal = mode === 'lesson' ? totalUnique : queue.length;
     const statusTxt = done ? `<span class="qstatus ${right ? 'ok' : 'bad'}">${right ? u('benar') : u('kurang')}</span>` : '';
+    const examTxt = isExam ? `<span class="pill" id="examClock">${u('examTime')} ${examLeftStr(examEnd - Date.now())}</span>` : '';
     app.innerHTML = `<div class="pbar"><a href="${backHref}" id="exitLink">${u('exit')}</a><div class="track"><div style="transform:scaleX(${frac})"></div></div></div>
-    <section class="qa qcard"><div class="qhead"><span class="pill soft">${u('soalDari', Math.min(qNo, qTotal), qTotal)}</span>${statusTxt}</div><h2>${esc(T(e[1]))}</h2>${body(e)}${whyPanel}</section>
+    <section class="qa qcard"><div class="qhead"><span class="pill soft">${u('soalDari', Math.min(qNo, qTotal), qTotal)}</span>${examTxt}${statusTxt}</div><h2>${esc(T(e[1]))}</h2>${body(e)}${whyPanel}</section>
     <footer class="bar ${done ? (right ? 'good' : 'bad') : ''}" aria-live="polite"><div>${msg}</div><button class="btn" id="go">${done ? u('next') : u('check')}</button></footer>`;
 
     app.querySelectorAll('[data-j]').forEach(x => x.onclick = () => {
@@ -674,6 +703,7 @@ function runPractice(items, mode, meta) {
         if (right) { gained += 5; S.xp += 5; if (!st.tried) firstOk++; }
         else { anyWrong = true; S.wrong[cur.qid] = (S.wrong[cur.qid] || 0) + 1; }
       }
+      if (isExam && !right) examWrong.push({ q: T(cur.e[1]), a: correctDisplay(cur.e) });
       // statistik harian + pencapaian
       if (!st.counted) {
         st.counted = true;
@@ -689,11 +719,42 @@ function runPractice(items, mode, meta) {
   }
 
   function fin() {
+    if (finished) return;
+    finished = true;
+    if (examTick) { clearInterval(examTick); examTick = null; }
     tick(); sfxFin();
     const total = mode === 'lesson' ? totalUnique : items.length;
     const pct = total ? Math.round(firstOk / total * 100) : 0;
+    if (isExam) {
+      const passed = pct >= 70;
+      const usedMs = Math.min(examEnd - examStart, Date.now() - examStart);
+      const usedS = Math.max(0, Math.round(usedMs / 1000));
+      const prev = S.exam[meta.langId] || { best: 0, tries: 0 };
+      S.exam[meta.langId] = { best: Math.max(prev.best || 0, pct), tries: (prev.tries || 0) + 1, last: pct, ts: Date.now() };
+      save(); chip();
+      achGot(checkAch());
+      const wrongList = examWrong.length ? `<section class="mcard"><h2>${u('examReview')}</h2><ol class="exwrong">${examWrong.map((w, i) => `<li><p>${esc(w.q)}</p><pre class="anscode">${esc(w.a)}</pre></li>`).join('')}</ol></section>` : '';
+      app.innerHTML = `<section class="fin"><p class="eyebrow">${u('examTitle')} · ${esc(meta.langName || '')}</p>
+        <div class="scorewrap"><div class="ring" style="--p:${pct}"><b>${pct}%</b><span>${u('persen')}</span></div>
+        <div class="scoreside"><p class="eyebrow">${u('hasil')}</p><h1>${esc(u('examScoreLine', firstOk, total))}</h1>
+        <p class="lead"><b class="${passed ? 'exok' : 'exbad'}">${passed ? u('examPass') : u('examFail')}</b> · ${esc(u('examUsed', Math.floor(usedS / 60), usedS % 60))}</p>
+        <p class="lead">${passed ? u('examPassNote') : u('examFailNote')}</p>${examTimeUpFlag ? `<p class="lead">${u('examTimeUp')}</p>` : ''}</div></div>
+        ${wrongList}
+        <div style="margin-top:2rem"><a class="btn" href="#/exam/${meta.langId}">${u('examAgain')}</a> <a class="ghost-btn" href="#/exam">${u('examAll')}</a> <a class="ghost-btn" href="#/l/${meta.langId}">${esc(meta.langName || '')}</a></div></section>`;
+      return;
+    }
     const ring = `<div class="scorewrap"><div class="ring" style="--p:${pct}"><b>${pct}%</b><span>${u('persen')}</span></div>
       <div class="scoreside"><p class="eyebrow">${u('hasil')}</p><h1>${u('score', firstOk, total)}</h1><p class="lead">${u('first', firstOk, total)}</p><p class="lead">${u('gain', gained, S.streak)}</p></div></div>`;
+    if (isDaily) {
+      const prev = S.daily && S.daily.d === day() ? S.daily : null;
+      S.daily = { d: day(), lang: meta.langId, ok: Math.max(prev ? prev.ok : 0, firstOk), n: total, ts: Date.now() };
+      save(); chip(); achGot(checkAch());
+      app.innerHTML = `<section class="fin"><p class="eyebrow">${u('dailyTitle')} · ${esc(meta.langName || '')}</p>
+        <div class="scorewrap"><div class="ring" style="--p:${pct}"><b>${pct}%</b><span>${u('persen')}</span></div>
+        <div class="scoreside"><p class="eyebrow">${u('hasil')}</p><h1>${esc(u('dailyScore', firstOk, total))}</h1><p class="lead">${u('dailyDoneMsg')}</p></div></div>
+        <div style="margin-top:2rem"><a class="btn" href="#/daily">${u('dailyTitle')}</a> <a class="ghost-btn" href="#/">${u('all')}</a></div></section>`;
+      return;
+    }
     if (mode === 'lesson') {
       const bonus = 5 + ((!anyWrong && !anyHint) ? 10 : 0);
       gained += bonus; S.xp += bonus;
@@ -894,7 +955,7 @@ function mePage() {
   <ul class="langs">${(langsWith.length ? langsWith : LANGMETA).slice(0, 12).map(m => { const dc = doneCountMeta(m); return `<li><a href="#/l/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${esc(u('prog', dc, m.lc))}</span><div class="track"><div style="transform:scaleX(${dc / m.lc})"></div></div></div><em>${dc}/${m.lc}</em></a></li>`; }).join('')}</ul>
   ${achHtml()}
   ${qtHtml()}
-  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a></p>`;
+  <p class="glosmore"><a class="ghost-btn" href="#/rev">${u('revTitle')}</a> <a class="ghost-btn" href="#/notes">${u('notesTitle')}</a> <a class="ghost-btn" href="#/find">${u('findTitle')}</a> <a class="ghost-btn" href="#/cert">${u('certTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a> <a class="ghost-btn" href="#/exam">${u('examTitle')}</a> <a class="ghost-btn" href="#/daily">${u('dailyTitle')}</a></p>`;
   app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); sfxTap(); mePage(); });
 }
 function wrongItems(limit) {
@@ -1035,6 +1096,75 @@ function qtHtml() {
   <ul class="qtlist">${rows.map(r => `<li><div class="qthead"><b>${esc(T(UI.qtTypes[r.i]))}</b><em>${esc(u('qtRow', r.n, r.ok, r.pct))}</em></div><div class="track"><div style="transform:scaleX(${r.pct / 100})"></div></div></li>`).join('')}</ul></section>`;
 }
 
+// ---------- mode Ujian: 20 soal campuran, 15 menit, lulus >= 70% ----------
+function examItems(langId) {
+  const l = get(langId); if (!l) return [];
+  const pool = [];
+  for (const x of lessonsOf(l)) (x.e || []).forEach((e, i) => pool.push({ e, qid: `${x.id}.e${i}`, lid: x.id }));
+  const picked = [], rest = shuf(pool);
+  let guard = 0;
+  while (picked.length < Math.min(20, rest.length) && rest.length && guard++ < 5000) {
+    const it = rest.shift(); if (!it) break;
+    if (picked.length >= 2 && picked[picked.length - 1].e[0] === it.e[0] && picked[picked.length - 2].e[0] === it.e[0] && guard < 4900) { rest.push(it); continue; }
+    picked.push(it);
+  }
+  return picked;
+}
+function examHub() {
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('examTitle')}</b></nav>
+  <header class="lh"><div><h1>${u('examTitle')}</h1><p class="lead">${u('examLead')}</p></div></header>
+  <p class="hint" style="text-align:left">${u('examPick')}</p>
+  <ul class="langs">${LANGMETA.map(m => { const ex = S.exam[m.id]; return `<li><a href="#/exam/${m.id}"><i class="licbox">${langIcon(m)}</i><div><b>${m.n}</b><span>${ex && ex.best ? esc(u('examBestLine', ex.best)) : u('examNone')}</span></div><em>${ex && ex.tries ? esc(u('examTries', ex.tries)) : ''}</em></a></li>`; }).join('')}</ul>
+  <p class="glosmore"><a class="ghost-btn" href="#/me">${u('meTitle')}</a></p>`;
+}
+function examPage(id) {
+  if (!id) return examHub();
+  const l = get(id); if (!l) return home();
+  const ex = S.exam[id];
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><a href="#/l/${l.id}">${l.n}</a><span>/</span><b>${u('examTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(l)}</i><div><h1>${u('examTitle')} · ${l.n}</h1><p class="lead">${u('examLead')}</p></div></header>
+  ${ex && ex.best ? `<p class="pill soft">${esc(u('examBestLine', ex.best))} · ${esc(u('examTries', ex.tries || 0))}</p>` : `<p class="pill soft">${u('examNone')}</p>`}
+  <section class="mcard"><h2>${u('examTitle')}</h2>
+    <ul class="exrules"><li>${u('examRule1')}</li><li>${u('examRule2')}</li><li>${u('examRule3')}</li><li>${u('examRule4')}</li></ul>
+    <p class="glosmore"><button class="btn" id="examStartBtn">${u('examStart')}</button></p></section>
+  <p class="glosmore"><a class="ghost-btn" href="#/exam">${u('examAll')}</a> <a class="ghost-btn" href="#/l/${l.id}">${l.n}</a></p>`;
+  const b = $('#examStartBtn'); if (b) b.onclick = () => { const it = examItems(id); if (it.length) runPractice(it, 'exam', { langId: id, langName: l.n }); };
+}
+
+// ---------- Tantangan harian: 10 soal dari bahasa yang dipilih dari tanggal ----------
+function dhash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function dailyLang() { return LANGMETA[dhash('ll-daily-' + day()) % LANGMETA.length]; }
+function dailyItems(langId) {
+  const l = get(langId); if (!l) return [];
+  const pool = [];
+  for (const x of lessonsOf(l)) (x.e || []).forEach((e, i) => pool.push({ e, qid: `${x.id}.e${i}`, lid: x.id }));
+  // PRNG berbenih tanggal → urutan sama untuk semua orang di hari yang sama
+  let seed = dhash('ll-q-' + day() + '-' + langId) || 1;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const picked = [];
+  for (const it of pool) {
+    if (picked.length >= 10) break;
+    if (picked.length >= 2 && picked[picked.length - 1].e[0] === it.e[0] && picked[picked.length - 2].e[0] === it.e[0]) continue;
+    picked.push(it);
+  }
+  return picked;
+}
+function dailyPage() {
+  const m = dailyLang();
+  const d = S.daily && S.daily.d === day() ? S.daily : null;
+  const done = !!(d && d.ok >= 5);
+  app.innerHTML = `<nav class="crumbs"><a href="#/">${u('all')}</a><span>/</span><b>${u('dailyTitle')}</b></nav>
+  <header class="lh"><i class="licbox">${langIcon(m)}</i><div><h1>${u('dailyTitle')}</h1><p class="lead">${u('dailyLead')}</p></div></header>
+  <p class="pill soft">${u('dailyPick')}: ${m.n}</p>
+  <section class="mcard"><h2>${u('dailyTitle')}</h2>
+    <p class="hint" style="text-align:left">${u('dailyRule')}</p>
+    <p class="lead">${d ? esc(u('dailyScore', d.ok, d.n || 10)) : u('dailyNone')}${done ? ` <b class="exok">${u('dailyDone')}</b>` : ''}</p>
+    <p class="glosmore"><button class="btn" id="dailyGo">${d ? u('dailyAgain') : u('dailyStart')}</button> <a class="ghost-btn" href="#/l/${m.id}">${m.n}</a></p></section>
+  <p class="glosmore"><a class="ghost-btn" href="#/me">${u('meTitle')}</a> <a class="ghost-btn" href="#/path">${u('pathTitle')}</a></p>`;
+  const b = $('#dailyGo'); if (b) b.onclick = () => { const it = dailyItems(m.id); if (it.length) runPractice(it, 'daily', { langId: m.id, langName: m.n }); };
+}
+
 // ---------- popup keluar (simpan kode Teleport dulu) ----------
 let pendingLeave = null;
 function askExit(href) {
@@ -1172,6 +1302,7 @@ let routeSeq = 0;
 async function route() {
   const seq = ++routeSeq;
   if (fcKeyHandler) { removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
+  if (examCleanup) { examCleanup(); examCleanup = null; }
   const parts = location.hash.replace(/^#/, '').split('/').filter(Boolean); // ['l','js'] dst
   statics(); chip();
   if (hasProgress()) { const g0 = checkAch(); if (g0.length) save(); }
@@ -1190,6 +1321,8 @@ async function route() {
     else if (r === 'f') need = LANGMETA.some(m => m.id === a) ? a : langOfLesson(a);
     else if (r === 'r') need = a || null; // null = semua bahasa yang sudah punya progres
     else if (r === 'path' && a) need = a;
+    else if (r === 'exam' && a) need = a;
+    else if (r === 'daily') need = dailyLang().id;
     let needs = [];
     if (need) needs = [need];
     else if (r === 'r') needs = [...new Set(Object.keys(S.done).map(langOfLesson).filter(Boolean))];
@@ -1210,6 +1343,8 @@ async function route() {
     if (r === 'find') return findPage();
     if (r === 'cert') return certPage(a);
     if (r === 'path') return pathPage(a);
+    if (r === 'exam') return examPage(a);
+    if (r === 'daily') return dailyPage();
     if (r === 'l') {
       const res = langPage(a);
       const l = get(a);

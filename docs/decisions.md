@@ -178,3 +178,25 @@
   ("Penguasaan jenis soal", 11 jenis, urutan `UI.qtTypes`). Baris: "N soal · X benar · Y%".
 - String baru di `data/core.js`: `path*`, `qt*` (qtTypes = 11 label 3 bahasa).
 - CSS: `.pathlist/.pathrow/.pnum/.plvl/.qtlist/.qthead`.
+
+### Tambahan: Mode Ujian (#/exam) + Tantangan Harian (#/daily)
+
+- **Ujian** `#/exam` (pilih bahasa) dan `#/exam/<lang>`: `examItems()` = 20 soal acak dari
+  semua unit (hindari 3 jenis sama beruntun). `runPractice(items,'exam',meta)`:
+  timer 15 menit (setInterval 500ms → `#examClock`), waktu habis → `fin()` otomatis
+  (`examTimeUpFlag` → teks "Waktu habis"), tanpa pembahasan (`whyPanel` dilewati), tanpa
+  petunjuk (tombol hint tidak dirender di mode exam), tanpa antre ulang.
+  Hasil: lulus jika `pct >= 70`, waktu terpakai, daftar "Soal yang salah" (`examWrong`),
+  `S.exam[lang] = {best, tries, last, ts}`, tombol Ulangi / Semua ujian.
+  `examCleanup` dipanggil di awal `route()` supaya timer mati saat pindah halaman.
+  Pencapaian baru: `ach_exam` (lulus ≥70%), `ach_exam90` (≥90%).
+- **Tantangan harian** `#/daily`: bahasa dipilih deterministik dari tanggal
+  (`dhash('ll-daily-'+day()) % 12` → `dailyLang()`), 10 soal berbenih tanggal
+  (`dailyItems()` pakai PRNG LCG `dhash('ll-q-'+day()+'-'+lang)` → urutan sama untuk
+  semua orang hari itu), mode `'daily'` di `runPractice` (tanpa antre ulang).
+  Hasil disimpan `S.daily = {d, lang, ok, n, ts}` (ok = max hari itu); `ach_daily`
+  jika `ok >= 5`. Tautan di hero beranda (sebelum Leaderboard), kartu "Hari ini",
+  `#/me`.
+- String baru di `data/core.js`: `exam*` (23 kunci) + `daily*` (13 kunci) + 3 achievement.
+- State: `S.exam`, `S.daily` (di `defState`/`migrate`, tetap `kalcode` v2).
+- CSS: `.exrules .exwrong .exok .exbad #examClock`.

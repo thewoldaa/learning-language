@@ -286,3 +286,52 @@ Object.assign(UI,{
  qtTypes:[P('Pilihan ganda | Multiple choice | 選択問題'),P('Benar atau salah | True or false | ○×問題'),P('Pilih semua yang benar | Select all | 複数選択'),P('Susun token | Build from tokens | トークン並べ替え'),P('Urutkan baris | Order the lines | 行の並べ替え'),P('Isi bagian kosong | Fill in the blank | 空欄補充'),P('Tebak keluaran | Predict the output | 出力予測'),P('Cari baris bermasalah | Find the bug | バグ探し'),P('Perbaiki baris | Fix the line | 行を修正'),P('Pasangkan | Match pairs | 対応づけ'),P('Tulis kode | Write the code | コードを書く')],
 });
 
+// --- Mode ujian: 20 soal campuran, 15 menit, tanpa pembahasan ---
+Object.assign(UI,{
+ examTitle:P('Ujian | Exam | 試験'),
+ examLead:P('Uji pemahamanmu dengan 20 soal campuran dari semua unit. 15 menit, tanpa pembahasan sampai selesai, nilai 70% ke atas lulus. | Test your understanding with 20 mixed questions from all units. 15 minutes, no explanations until the end, 70% or higher passes. | 全ユニットから出題される20問のミックス問題で理解度を試します。15分、終了まで解説なし、70%以上で合格です。'),
+ examStart:P('Mulai ujian | Start exam | 試験を始める'),
+ examRule1:P('20 soal acak dari semua unit bahasa ini. | 20 random questions from all units of this language. | この言語の全ユニットからランダムに20問。'),
+ examRule2:P('Batas waktu 15 menit. Waktu habis, ujian selesai otomatis. | Time limit 15 minutes. When time is up, the exam ends automatically. | 制限時間は15分。時間切れで自動的に終了します。'),
+ examRule3:P('Tanpa pembahasan dan tanpa kesempatan kedua. | No explanations and no second chance. | 解説も再挑戦もありません。'),
+ examRule4:P('Nilai 70% atau lebih berarti lulus. | A score of 70% or more means you pass. | 70%以上で合格です。'),
+ examBestLine:n=>[`Nilai terbaik: ${n}%`,`Best score: ${n}%`,`最高得点: ${n}%`],
+ examNone:P('Belum pernah ikut ujian. | No exam taken yet. | まだ試験を受けていません。'),
+ examPass:P('LULUS | PASSED | 合格'),
+ examFail:P('BELUM LULUS | NOT PASSED | 不合格'),
+ examTime:P('Waktu | Time | 時間'),
+ examUsed:(m,s)=>[`${m} menit ${s} detik`,`${m} min ${s} s`,`${m}分${s}秒`],
+ examReview:P('Soal yang salah | Questions you missed | 間違えた問題'),
+ examAgain:P('Ulangi ujian | Retake exam | もう一度受験'),
+ examAll:P('Semua ujian | All exams | すべての試験'),
+ examTimeUp:P('Waktu habis | Time is up | 時間切れ'),
+ examLeft:t=>[`Sisa waktu ${t}`,`${t} left`,`残り ${t}`],
+ examTries:n=>[`${n} kali ikut`,`${n} attempts`,`${n}回受験`],
+ examScoreLine:(a,b)=>[`${a} dari ${b} benar`,`${a} of ${b} correct`,`${b}問中${a}問正解`],
+ examPassNote:P('Hebat, kamu lulus ujian bahasa ini. | Great, you passed this language exam. | すばらしい、この言語の試験に合格しました。'),
+ examFailNote:P('Belum lulus. Pelajari lagi lalu coba ulang. | Not passed yet. Review and try again. | まだ不合格です。復習してもう一度挑戦しましょう。'),
+ examPick:P('Pilih bahasa untuk ujian | Pick a language to test | 試験する言語を選ぶ'),
+ examHubLink:P('Ujian | Exam | 試験'),
+ examOpen:P('Buka ujian | Open exam | 試験を開く'),
+ ach_exam:P('Lulus ujian | Exam passed | 試験合格'),
+ ach_exam_d:P('Lulus satu ujian bahasa (nilai 70% atau lebih). | Pass one language exam (score 70% or more). | 言語試験に1つ合格します（70%以上）。'),
+ ach_exam90:P('Ujian sempurna | Perfect exam | 満点試験'),
+ ach_exam90_d:P('Dapat nilai 90% atau lebih di ujian. | Score 90% or more on an exam. | 試験で90%以上を取ります。')
+});
+
+// --- Tantangan harian: 10 soal dari satu bahasa pilihan hari ini (benih dari tanggal) ---
+Object.assign(UI,{
+ dailyTitle:P('Tantangan harian | Daily challenge | デイリーチャレンジ'),
+ dailyLead:P('Setiap hari satu bahasa dipilih untukmu. Sepuluh soal campuran, sama untuk semua orang di hari yang sama. | Every day one language is picked for you. Ten mixed questions, the same for everyone on that day. | 毎日ひとつの言語が選ばれます。10問のミックス問題で、その日は誰にとっても同じ内容です。'),
+ dailyStart:P('Mulai tantangan | Start the challenge | チャレンジを始める'),
+ dailyAgain:P('Coba lagi | Try again | もう一度'),
+ dailyDone:P('Tantangan hari ini selesai | Today\'s challenge is done | 今日のチャレンジは完了'),
+ dailyScore:(a,b)=>[`Hari ini: ${a} dari ${b} benar`,`Today: ${a} of ${b} correct`,`今日: ${b}問中${a}問正解`],
+ dailyNone:P('Belum dikerjakan hari ini. | Not done today yet. | 今日はまだやっていません。'),
+ dailyPick:P('Bahasa hari ini | Today\'s language | 今日の言語'),
+ dailyRule:P('10 soal acak dari satu bahasa · tanpa antre ulang · XP seperti latihan campuran | 10 random questions from one language · no retry queue · XP like mixed practice | 1言語からランダムに10問 · 再挑戦なし · XPはミックス練習と同じ'),
+ dailyOpen:P('Buka tantangan harian | Open the daily challenge | デイリーチャレンジを開く'),
+ dailyDoneMsg:P('Tantangan hari ini selesai. Kembali besok untuk yang baru! | Today\'s challenge is done. Come back tomorrow for a new one! | 今日のチャレンジは完了。明日また新しいチャレンジを！'),
+ ach_daily:P('Tantangan harian | Daily challenge | デイリーチャレンジ'),
+ ach_daily_d:P('Selesaikan tantangan harian. | Finish a daily challenge. | デイリーチャレンジを完了します。')
+});

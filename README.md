@@ -79,6 +79,13 @@ a skill-level placement flow, a leaderboard, and "Teleport" progress transfer
   language. The home page shows a "Today" card (goal progress, quests, links).
   A learning path page (`#/path`, `#/path/<lang>`) shows the lesson sequence
   with "next up"; the profile also has question-type mastery (`S.qt`).
+- **Exam mode** (`#/exam`, `#/exam/<lang>`) — 20 mixed questions from all units,
+  15-minute countdown (auto-finish when time is up), no explanations, pass at
+  70%; results show time used, a review list of missed questions, best score
+  and attempt count (`S.exam`). Two achievements (pass / 90%+).
+- **Daily challenge** (`#/daily`) — one language chosen from the date (same for
+  everyone that day), 10 seeded questions, one attempt per day score tracked
+  (`S.daily`); links from the home hero.
 - **Instant load** — the page renders right away (no intro overlay).
 - **Themes** — light / dark / system (`prefers-color-scheme`), stored in
   `localStorage` (`kc_theme`).
